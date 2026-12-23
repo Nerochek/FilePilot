@@ -64,12 +64,10 @@ def next():
         ui.refresh([])
     except Exception as e:
         print(e)
-        return
 
 
 def on_double_click(event=None):
     iid = globals.items.focus()
-    # iid = items.identify_row(event.y) # old
     if iid == "":  # if double click on blank, don't do anything
         return
     for item in globals.items.selection():
@@ -117,7 +115,6 @@ def del_file():
     if os.path.isfile(os.getcwd() + "/" + globals.selectedItem):
         os.remove(os.getcwd() + "/" + globals.selectedItem)
     elif os.path.isdir(os.getcwd() + "/" + globals.selectedItem):
-        # os.rmdir(os.getcwd() + "/" + selectedItem)
         shutil.rmtree(os.getcwd() + "/" + globals.selectedItem)
 
 
@@ -133,13 +130,10 @@ def paste():
             t1 = threading.Thread(
                 target=shutil.copy2, args=(globals.src, dest)
             )  # use threads so gui does not hang on large file copy
-            # t2 = threading.Thread(target=ui.paste_popup, args=([t1]))
             t1.start()
             ui.paste_popup(t1)
-            # t2.start()
         except Exception as e:
             print(e)
-            pass
     elif os.path.isdir(globals.src) and globals.src != "": # if is directory
         try:
             new_dest_dir = os.path.join(dest, os.path.basename(globals.src))
@@ -148,13 +142,10 @@ def paste():
                 target=shutil.copytree,
                 args=(globals.src, new_dest_dir, False, None, shutil.copy2, False, True),
             )
-            # t2 = threading.Thread(target=ui.paste_popup, args=([t1]))
             t1.start()
             ui.paste_popup(t1)
-            # t2.start()
         except Exception as e:
             print(e)
-            pass
 
 
 def up_key(event):
@@ -164,8 +155,6 @@ def up_key(event):
         globals.items.selection_set(iid)
         globals.selectedItem = globals.items.item(iid)["values"][0]
         print(globals.selectedItem)
-    else:
-        pass
 
 
 def down_key(event):
@@ -175,8 +164,6 @@ def down_key(event):
         globals.items.selection_set(iid)
         globals.selectedItem = globals.items.item(iid)["values"][0]
         print(globals.selectedItem)
-    else:
-        pass
 
 
 def sort_col(col, reverse):
@@ -209,15 +196,12 @@ def sort_key_size(item):
 
 
 def select_item(event):
-    # selectedItemID = items.focus()
     iid = globals.items.identify_row(event.y)
     if iid:
         globals.items.selection_set(iid)
         globals.selectedItem = globals.items.item(iid)["values"][0]
         print(globals.selectedItem)
         globals.items.focus(iid)  # Give focus to iid
-    else:
-        pass
 
 
 def cd_drive(drive, queryNames):
@@ -239,11 +223,6 @@ def write_theme(theme):
 def change_scale(multiplier, s):
     scale = round(multiplier * 28)  # 28 is default
     s.configure("Treeview", rowheight=scale)
-
-
-def change_font_popup(size):
-    ui.warning_popup()
-    change_font_size(size)
 
 
 def change_font_size(size):

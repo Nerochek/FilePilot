@@ -15,7 +15,6 @@ from ttkbootstrap.tooltip import ToolTip
 
 
 def create_window():
-    # root = tk.Tk()
     root = ttk.Window(themename=globals.theme)
     root.title("FilePilot")
     root.geometry("1280x720")
@@ -79,7 +78,6 @@ def refresh(queryNames):
                 )
         except Exception as e:
             print(e)
-            pass
     # --Refresh Browse
 
     # Draw browse
@@ -181,7 +179,6 @@ def create_widgets(window):
         headerFrame,
         text=" " + os.getcwd(),
         relief="flat",
-        # width=110,
     )
     searchEntry = ttk.Entry(headerFrame, width=30, font=("TkDefaultFont", globals.font_size))
     searchEntry.insert(0, "Search files..")
@@ -610,7 +607,6 @@ def new_file_popup():
             refresh([])
         except Exception as e:
             print(e)
-            pass
 
 
 def new_dir_popup():
@@ -623,7 +619,6 @@ def new_dir_popup():
             refresh([])
         except Exception as e:
             print(e)
-            pass
 
 
 def rename_popup():
@@ -637,7 +632,6 @@ def rename_popup():
             refresh([])
         except Exception as e:
             print(e)
-            pass
     else:
         Messagebox.show_info(
             message="There is no selected file or directory.", title="Info"

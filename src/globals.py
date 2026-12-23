@@ -1,5 +1,4 @@
 import ttkbootstrap as ttk
-import tkinter as tk
 
 fileNames = []
 file_path = ""  # path of main.py

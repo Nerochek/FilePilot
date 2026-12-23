@@ -10,7 +10,6 @@ import ui
 # code improvements, refactoring
 
 def main():
-    # globals.file_path = os.path.join(os.path.dirname(__file__), "../icons/") # old
     globals.file_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../icons/")) + "/"
     func.check_platform()
     func.read_theme()
