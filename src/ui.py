@@ -23,45 +23,45 @@ def create_window():
     return root
 
 
-def refresh(queryNames):
+def refresh(query_names):
     # Refresh Header
-    state.cwdLabel.config(text=" " + os.getcwd().replace('\\', "  >  "), font=("TkDefaultFont", state.font_size, "bold"))
+    state.cwd_label.config(text=" " + os.getcwd().replace('\\', "  >  "), font=("TkDefaultFont", state.font_size, "bold"))
     # --Refresh Header
 
     # Refresh Browse
-    fileSizesSum = 0
-    if queryNames:  # if user gave query and pressed enter
-        state.fileNames = queryNames
+    file_sizes_sum = 0
+    if query_names:  # if user gave query and pressed enter
+        state.file_names = query_names
     else:
-        state.fileNames = os.listdir(os.getcwd())
-    fileTypes = [""] * len(state.fileNames)
-    fileSizes = [""] * len(state.fileNames)
-    fileDateModified = []
+        state.file_names = os.listdir(os.getcwd())
+    file_types = [""] * len(state.file_names)
+    file_sizes = [""] * len(state.file_names)
+    file_date_modified = []
     for i in state.items.get_children():  # delete data from previous directory
         state.items.delete(i)
-    for i in range(len(state.fileNames)):
+    for i in range(len(state.file_names)):
         try:
             # modification time of file
-            fileDateModified.append(
-                datetime.fromtimestamp(os.path.getmtime(state.fileNames[i])).strftime(
+            file_date_modified.append(
+                datetime.fromtimestamp(os.path.getmtime(state.file_names[i])).strftime(
                     "%d-%m-%Y %I:%M"
                 )
             )
             # size of file
-            fileSizes[i] = str(
-                round(os.stat(state.fileNames[i]).st_size / 1024)
+            file_sizes[i] = str(
+                round(os.stat(state.file_names[i]).st_size / 1024)
             )  # str->round->size of file in KB
-            fileSizesSum += int(fileSizes[i])
-            fileSizes[i] = str(round(os.stat(state.fileNames[i]).st_size / 1024)) + " KB"
+            file_sizes_sum += int(file_sizes[i])
+            file_sizes[i] = str(round(os.stat(state.file_names[i]).st_size / 1024)) + " KB"
             # check file type
-            ext.extensions(fileTypes, state.fileNames, i)
+            ext.extensions(file_types, state.file_names, i)
 
             # insert
-            if fileTypes[i] == "Directory":
+            if file_types[i] == "Directory":
                 state.items.insert(
                     parent="",
                     index=i,
-                    values=(state.fileNames[i], fileDateModified[i], fileTypes[i], ""),
+                    values=(state.file_names[i], file_date_modified[i], file_types[i], ""),
                     image=state.folderIcon[0],
                 )
             else:
@@ -69,10 +69,10 @@ def refresh(queryNames):
                     parent="",
                     index=i,
                     values=(
-                        state.fileNames[i],
-                        fileDateModified[i],
-                        fileTypes[i],
-                        fileSizes[i],
+                        state.file_names[i],
+                        file_date_modified[i],
+                        file_types[i],
+                        file_sizes[i],
                     ),
                     image=state.fileIcon[0],
                 )
@@ -87,9 +87,9 @@ def refresh(queryNames):
     # Refresh Footer
     state.footer.config(
         text=" "
-        + str(len(state.fileNames))
+        + str(len(state.file_names))
         + " items | "
-        + str(round(fileSizesSum / 1024, 1))
+        + str(round(file_sizes_sum / 1024, 1))
         + " MB Total"
     )
     state.footer.pack(fill=tk.BOTH)
@@ -106,10 +106,10 @@ def create_widgets(window):
         bootstyle = "light"
 
     # Browse Frame
-    browseFrame = ttk.Frame(window)
-    scroll = ttk.Scrollbar(browseFrame, orient="vertical")
+    browse_frame = ttk.Frame(window)
+    scroll = ttk.Scrollbar(browse_frame, orient="vertical")
     state.items = ttk.Treeview(
-        browseFrame,
+        browse_frame,
         columns=("Name", "Date modified", "Type", "Size"),
         yscrollcommand=scroll.set,
         height=15,
@@ -119,9 +119,9 @@ def create_widgets(window):
     # --Browse Frame
 
     # Footer Frame
-    footerFrame = ttk.Frame(window)
-    state.footer = ttk.Label(footerFrame)
-    grip = ttk.Sizegrip(footerFrame, bootstyle=bootstyle)
+    footer_frame = ttk.Frame(window)
+    state.footer = ttk.Label(footer_frame)
+    grip = ttk.Sizegrip(footer_frame, bootstyle=bootstyle)
     # --Footer Frame
 
     # Setup icons
@@ -174,39 +174,39 @@ def create_widgets(window):
     refreshIcon = tk.PhotoImage(file=state.file_path + state.reloadIcon[1])
     backArrowIcon = tk.PhotoImage(file=state.file_path + state.backIcon[1])
     frontArrowIcon = tk.PhotoImage(file=state.file_path + state.frontIcon[1])
-    headerFrame = ttk.Frame()
-    state.cwdLabel = ttk.Label(
-        headerFrame,
+    header_frame = ttk.Frame()
+    state.cwd_label = ttk.Label(
+        header_frame,
         text=" " + os.getcwd(),
         relief="flat",
     )
-    searchEntry = ttk.Entry(headerFrame, width=30, font=("TkDefaultFont", state.font_size))
-    searchEntry.insert(0, "Search files..")
-    searchEntry.bind("<Button-1>", partial(func.click, searchEntry))
-    searchEntry.bind("<FocusOut>", partial(func.focus_out, searchEntry, window))
-    backButton = ttk.Button(
-        headerFrame,
+    search_entry = ttk.Entry(header_frame, width=30, font=("TkDefaultFont", state.font_size))
+    search_entry.insert(0, "Search files..")
+    search_entry.bind("<Button-1>", partial(func.click, search_entry))
+    search_entry.bind("<FocusOut>", partial(func.focus_out, search_entry, window))
+    back_button = ttk.Button(
+        header_frame,
         image=backArrowIcon,
         command=func.go_back,
         bootstyle=bootstyle,
     )
-    forwardButton = ttk.Button(
-        headerFrame,
+    forward_button = ttk.Button(
+        header_frame,
         image=frontArrowIcon,
         command=func.go_forward,
         bootstyle=bootstyle,
     )
-    refreshButton = ttk.Button(
-        headerFrame,
+    refresh_button = ttk.Button(
+        header_frame,
         command=partial(refresh, []),
         image=refreshIcon,
         bootstyle=bootstyle,
     )
 
     # tooltips for buttons
-    ToolTip(backButton, text="Back", bootstyle=("default", "inverse"))
-    ToolTip(forwardButton, text="Forward", bootstyle=("default", "inverse"))
-    ToolTip(refreshButton, text="Refresh", bootstyle=("default", "inverse"))
+    ToolTip(back_button, text="Back", bootstyle=("default", "inverse"))
+    ToolTip(forward_button, text="Forward", bootstyle=("default", "inverse"))
+    ToolTip(refresh_button, text="Refresh", bootstyle=("default", "inverse"))
     # --Header Frame
 
     # imgs
@@ -500,20 +500,20 @@ def create_widgets(window):
 
     # packs
     scroll.pack(side=tk.RIGHT, fill=tk.BOTH)
-    backButton.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
-    forwardButton.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
-    state.cwdLabel.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH, expand=True)
-    refreshButton.pack(side=tk.LEFT, padx=1, pady=10, fill=tk.BOTH)
-    searchEntry.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
+    back_button.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
+    forward_button.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
+    state.cwd_label.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH, expand=True)
+    refresh_button.pack(side=tk.LEFT, padx=1, pady=10, fill=tk.BOTH)
+    search_entry.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
     grip.pack(side=tk.RIGHT, fill=tk.BOTH, padx=2, pady=2)
 
-    headerFrame.pack(fill=tk.X)
-    browseFrame.pack(fill=tk.BOTH, expand=True)
-    footerFrame.pack(side=tk.BOTTOM, fill=tk.BOTH)
+    header_frame.pack(fill=tk.X)
+    browse_frame.pack(fill=tk.BOTH, expand=True)
+    footer_frame.pack(side=tk.BOTTOM, fill=tk.BOTH)
 
-    searchEntry.bind(
+    search_entry.bind(
         "<Return>",
-        partial(func.search, searchEntry),
+        partial(func.search, search_entry),
     )  # on enter press, run search1
 
     # img references
@@ -625,7 +625,7 @@ def rename_popup():
     if state.items.focus() != "":
         try:
             name = Querybox.get_string(prompt="Name: ", title="Rename")
-            old = os.getcwd() + "/" + state.selectedItem
+            old = os.getcwd() + "/" + state.selected_item
             if name is None:
                 name = ""
             os.rename(old, name)

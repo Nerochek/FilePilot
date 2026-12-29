@@ -1,18 +1,18 @@
 import ttkbootstrap as ttk
 
-fileNames = []
+file_names = []
 file_path = ""  # path of main.py
-lastDirectory = ""
-selectedItem = ""  # focused item on Treeview
+last_directory = ""
+selected_item = ""  # focused item on Treeview
 src = ""  # temp path for copying
 theme = ""  # current theme
 theme_mode = "" # light or dark
 photo_ref = []  # keeps references of photos
-currDrive = ""
+curr_drive = ""
 available_drives = []
 font_size = "10"  # default is 10
 items: ttk.Treeview  # holds treeview items
-cwdLabel: ttk.Label
+cwd_label: ttk.Label
 footer: ttk.Label
 
 # file icons

@@ -15,10 +15,10 @@ def check_platform():
         state.available_drives = [
             chr(x) + ":" for x in range(65, 91) if os.path.exists(chr(x) + ":")
         ]  # 65-91 -> search for drives A-Z
-        state.currDrive = state.available_drives[0]  # current selected drive
+        state.curr_drive = state.available_drives[0]  # current selected drive
     elif platform == "linux":
         state.available_drives = "/"
-        state.currDrive = state.available_drives
+        state.curr_drive = state.available_drives
 
 
 def read_theme():
@@ -41,26 +41,26 @@ def read_font():
         state.font_size = 10
 
 
-def click(searchEntry, event):
-    if searchEntry.get() == "Search files..":
-        searchEntry.delete(0, "end")
+def click(search_entry, event):
+    if search_entry.get() == "Search files..":
+        search_entry.delete(0, "end")
 
 
-def focus_out(searchEntry, window, event):
-    searchEntry.delete(0, "end")
-    searchEntry.insert(0, "Search files..")
+def focus_out(search_entry, window, event):
+    search_entry.delete(0, "end")
+    search_entry.insert(0, "Search files..")
     window.focus()
 
 
 def go_back():
-    state.lastDirectory = os.getcwd()
+    state.last_directory = os.getcwd()
     os.chdir("../")
     ui.refresh([])
 
 
 def go_forward():
     try:
-        os.chdir(state.lastDirectory)
+        os.chdir(state.last_directory)
         ui.refresh([])
     except Exception as e:
         print(e)
@@ -71,23 +71,23 @@ def on_double_click(event=None):
     if iid == "":  # if double click on blank, don't do anything
         return
     for item in state.items.selection():
-        tempDictionary = state.items.item(item)
-        tempName = tempDictionary["values"][0]  # get first value of dictionary
+        temp_dictionary = state.items.item(item)
+        temp_name = temp_dictionary["values"][0]  # get first value of dictionary
     try:
-        newPath = os.getcwd() + "/" + tempName
+        new_path = os.getcwd() + "/" + temp_name
         if os.path.isdir(
-            newPath
+            new_path
         ):  # if file is directory, open directory else open file
-            os.chdir(newPath)
+            os.chdir(new_path)
         else:
             if platform == "win32":
-                os.startfile(newPath)
+                os.startfile(new_path)
             elif platform == "linux":
-                subprocess.Popen(["xdg-open", newPath])
+                subprocess.Popen(["xdg-open", new_path])
         ui.refresh([])
     except Exception as e:
         print(e)
-        newPath = newPath.replace(tempName, "")
+        new_path = new_path.replace(temp_name, "")
         os.chdir("../")
 
 
@@ -99,28 +99,28 @@ def on_right_click(m, event):
         m.grab_release()
 
 
-def search(searchEntry, event):
-    fileNames = os.listdir()
-    query = searchEntry.get()  # get query from text box
+def search(search_entry, event):
+    file_names = os.listdir()
+    query = search_entry.get()  # get query from text box
     query = query.lower()
-    queryNames = []
+    query_names = []
 
-    for name in fileNames:
+    for name in file_names:
         if name.lower().find(query) != -1:  # if query in name
-            queryNames.append(name)
-    ui.refresh(queryNames)
+            query_names.append(name)
+    ui.refresh(query_names)
 
 
 def del_file():
-    if os.path.isfile(os.getcwd() + "/" + state.selectedItem):
-        os.remove(os.getcwd() + "/" + state.selectedItem)
-    elif os.path.isdir(os.getcwd() + "/" + state.selectedItem):
-        shutil.rmtree(os.getcwd() + "/" + state.selectedItem)
+    if os.path.isfile(os.getcwd() + "/" + state.selected_item):
+        os.remove(os.getcwd() + "/" + state.selected_item)
+    elif os.path.isdir(os.getcwd() + "/" + state.selected_item):
+        shutil.rmtree(os.getcwd() + "/" + state.selected_item)
 
 
 def copy():
     if state.items.focus() != "":  # if there is a focused item
-        state.src = os.getcwd() + "/" + state.selectedItem
+        state.src = os.getcwd() + "/" + state.selected_item
 
 
 def paste():
@@ -153,8 +153,8 @@ def up_key(event):
     iid = state.items.prev(iid)
     if iid:
         state.items.selection_set(iid)
-        state.selectedItem = state.items.item(iid)["values"][0]
-        print(state.selectedItem)
+        state.selected_item = state.items.item(iid)["values"][0]
+        print(state.selected_item)
 
 
 def down_key(event):
@@ -162,8 +162,8 @@ def down_key(event):
     iid = state.items.next(iid)
     if iid:
         state.items.selection_set(iid)
-        state.selectedItem = state.items.item(iid)["values"][0]
-        print(state.selectedItem)
+        state.selected_item = state.items.item(iid)["values"][0]
+        print(state.selected_item)
 
 
 def sort_col(col, reverse):
@@ -199,17 +199,17 @@ def select_item(event):
     iid = state.items.identify_row(event.y)
     if iid:
         state.items.selection_set(iid)
-        state.selectedItem = state.items.item(iid)["values"][0]
-        print(state.selectedItem)
+        state.selected_item = state.items.item(iid)["values"][0]
+        print(state.selected_item)
         state.items.focus(iid)  # Give focus to iid
 
 
-def cd_drive(drive, queryNames):
-    state.cwdLabel.config(text=" " + drive)
-    state.currDrive = drive
-    state.fileNames = os.listdir(state.currDrive)
-    os.chdir(state.currDrive + "/")
-    ui.refresh(queryNames)
+def cd_drive(drive, query_names):
+    state.cwd_label.config(text=" " + drive)
+    state.curr_drive = drive
+    state.file_names = os.listdir(state.curr_drive)
+    os.chdir(state.curr_drive + "/")
+    ui.refresh(query_names)
 
 
 def write_theme(theme):

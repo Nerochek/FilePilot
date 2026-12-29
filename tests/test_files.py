@@ -41,7 +41,7 @@ def test_search_ignores_case(workdir, monkeypatch):
 def test_delete_file(workdir, monkeypatch):
     (workdir / "old.txt").touch()
     (workdir / "keep.txt").touch()
-    monkeypatch.setattr(func.state, "selectedItem", "old.txt")
+    monkeypatch.setattr(func.state, "selected_item", "old.txt")
 
     func.del_file()
 
@@ -51,7 +51,7 @@ def test_delete_file(workdir, monkeypatch):
 def test_delete_directory_with_content(workdir, monkeypatch):
     (workdir / "folder").mkdir()
     (workdir / "folder" / "inner.txt").touch()
-    monkeypatch.setattr(func.state, "selectedItem", "folder")
+    monkeypatch.setattr(func.state, "selected_item", "folder")
 
     func.del_file()
 
@@ -71,7 +71,7 @@ def copy_and_paste(workdir, monkeypatch):
     monkeypatch.setattr(func.ui, "paste_popup", lambda thread: thread.join())
 
     def run(name):
-        monkeypatch.setattr(func.state, "selectedItem", name)
+        monkeypatch.setattr(func.state, "selected_item", name)
         monkeypatch.chdir(source)
         func.copy()
         monkeypatch.chdir(target)
