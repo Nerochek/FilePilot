@@ -41,7 +41,7 @@ def test_search_ignores_case(workdir, monkeypatch):
 def test_delete_file(workdir, monkeypatch):
     (workdir / "old.txt").touch()
     (workdir / "keep.txt").touch()
-    monkeypatch.setattr(func.globals, "selectedItem", "old.txt")
+    monkeypatch.setattr(func.state, "selectedItem", "old.txt")
 
     func.del_file()
 
@@ -51,7 +51,7 @@ def test_delete_file(workdir, monkeypatch):
 def test_delete_directory_with_content(workdir, monkeypatch):
     (workdir / "folder").mkdir()
     (workdir / "folder" / "inner.txt").touch()
-    monkeypatch.setattr(func.globals, "selectedItem", "folder")
+    monkeypatch.setattr(func.state, "selectedItem", "folder")
 
     func.del_file()
 
@@ -65,13 +65,13 @@ def copy_and_paste(workdir, monkeypatch):
     target = workdir / "target"
     source.mkdir()
     target.mkdir()
-    monkeypatch.setattr(func.globals, "src", "")
-    monkeypatch.setattr(func.globals, "items", FakeItems(), raising=False)
+    monkeypatch.setattr(func.state, "src", "")
+    monkeypatch.setattr(func.state, "items", FakeItems(), raising=False)
     # вместо окна «идёт копирование» просто ждём завершения потока
     monkeypatch.setattr(func.ui, "paste_popup", lambda thread: thread.join())
 
     def run(name):
-        monkeypatch.setattr(func.globals, "selectedItem", name)
+        monkeypatch.setattr(func.state, "selectedItem", name)
         monkeypatch.chdir(source)
         func.copy()
         monkeypatch.chdir(target)

@@ -1,6 +1,6 @@
 import os
 import shutil
-import globals
+import state
 import threading
 import subprocess
 from datetime import datetime
@@ -12,33 +12,33 @@ import ui
 
 def check_platform():
     if platform == "win32":
-        globals.available_drives = [
+        state.available_drives = [
             chr(x) + ":" for x in range(65, 91) if os.path.exists(chr(x) + ":")
         ]  # 65-91 -> search for drives A-Z
-        globals.currDrive = globals.available_drives[0]  # current selected drive
+        state.currDrive = state.available_drives[0]  # current selected drive
     elif platform == "linux":
-        globals.available_drives = "/"
-        globals.currDrive = globals.available_drives
+        state.available_drives = "/"
+        state.currDrive = state.available_drives
 
 
 def read_theme():
-    with open(globals.file_path + "../res/theme.txt") as f:  # closes file automatically
-        globals.theme = f.readline()
-        if (globals.theme == globals.literaL or globals.theme == globals.mintyL 
-            or globals.theme == globals.morphL or globals.theme == globals.yetiL):
-            globals.theme_mode = "light"
+    with open(state.file_path + "../res/theme.txt") as f:  # closes file automatically
+        state.theme = f.readline()
+        if (state.theme == state.literaL or state.theme == state.mintyL 
+            or state.theme == state.morphL or state.theme == state.yetiL):
+            state.theme_mode = "light"
         else:
-            globals.theme_mode = "dark"
-    if globals.theme == "":  # if theme.txt is empty, set default theme
-        globals.theme = globals.literaL
-        globals.theme_mode = "light"
+            state.theme_mode = "dark"
+    if state.theme == "":  # if theme.txt is empty, set default theme
+        state.theme = state.literaL
+        state.theme_mode = "light"
 
 
 def read_font():
-    with open(globals.file_path + "../res/font.txt") as f:  # closes file automatically
-        globals.font_size = f.readline()
-    if globals.font_size == "":  # if font.txt is empty, set default font
-        globals.font_size = 10
+    with open(state.file_path + "../res/font.txt") as f:  # closes file automatically
+        state.font_size = f.readline()
+    if state.font_size == "":  # if font.txt is empty, set default font
+        state.font_size = 10
 
 
 def click(searchEntry, event):
@@ -53,25 +53,25 @@ def focus_out(searchEntry, window, event):
 
 
 def previous():
-    globals.lastDirectory = os.getcwd()
+    state.lastDirectory = os.getcwd()
     os.chdir("../")
     ui.refresh([])
 
 
 def next():
     try:
-        os.chdir(globals.lastDirectory)
+        os.chdir(state.lastDirectory)
         ui.refresh([])
     except Exception as e:
         print(e)
 
 
 def on_double_click(event=None):
-    iid = globals.items.focus()
+    iid = state.items.focus()
     if iid == "":  # if double click on blank, don't do anything
         return
-    for item in globals.items.selection():
-        tempDictionary = globals.items.item(item)
+    for item in state.items.selection():
+        tempDictionary = state.items.item(item)
         tempName = tempDictionary["values"][0]  # get first value of dictionary
     try:
         newPath = os.getcwd() + "/" + tempName
@@ -112,35 +112,35 @@ def search(searchEntry, event):
 
 
 def del_file():
-    if os.path.isfile(os.getcwd() + "/" + globals.selectedItem):
-        os.remove(os.getcwd() + "/" + globals.selectedItem)
-    elif os.path.isdir(os.getcwd() + "/" + globals.selectedItem):
-        shutil.rmtree(os.getcwd() + "/" + globals.selectedItem)
+    if os.path.isfile(os.getcwd() + "/" + state.selectedItem):
+        os.remove(os.getcwd() + "/" + state.selectedItem)
+    elif os.path.isdir(os.getcwd() + "/" + state.selectedItem):
+        shutil.rmtree(os.getcwd() + "/" + state.selectedItem)
 
 
 def copy():
-    if globals.items.focus() != "":  # if there is a focused item
-        globals.src = os.getcwd() + "/" + globals.selectedItem
+    if state.items.focus() != "":  # if there is a focused item
+        state.src = os.getcwd() + "/" + state.selectedItem
 
 
 def paste():
     dest = os.getcwd() + "/"
-    if not os.path.isdir(globals.src) and globals.src != "": # if is file
+    if not os.path.isdir(state.src) and state.src != "": # if is file
         try:
             t1 = threading.Thread(
-                target=shutil.copy2, args=(globals.src, dest)
+                target=shutil.copy2, args=(state.src, dest)
             )  # use threads so gui does not hang on large file copy
             t1.start()
             ui.paste_popup(t1)
         except Exception as e:
             print(e)
-    elif os.path.isdir(globals.src) and globals.src != "": # if is directory
+    elif os.path.isdir(state.src) and state.src != "": # if is directory
         try:
-            new_dest_dir = os.path.join(dest, os.path.basename(globals.src))
+            new_dest_dir = os.path.join(dest, os.path.basename(state.src))
             os.makedirs(new_dest_dir)
             t1 = threading.Thread(  # use threads so gui does not hang on large directory copy
                 target=shutil.copytree,
-                args=(globals.src, new_dest_dir, False, None, shutil.copy2, False, True),
+                args=(state.src, new_dest_dir, False, None, shutil.copy2, False, True),
             )
             t1.start()
             ui.paste_popup(t1)
@@ -149,25 +149,25 @@ def paste():
 
 
 def up_key(event):
-    iid = globals.items.focus()
-    iid = globals.items.prev(iid)
+    iid = state.items.focus()
+    iid = state.items.prev(iid)
     if iid:
-        globals.items.selection_set(iid)
-        globals.selectedItem = globals.items.item(iid)["values"][0]
-        print(globals.selectedItem)
+        state.items.selection_set(iid)
+        state.selectedItem = state.items.item(iid)["values"][0]
+        print(state.selectedItem)
 
 
 def down_key(event):
-    iid = globals.items.focus()
-    iid = globals.items.next(iid)
+    iid = state.items.focus()
+    iid = state.items.next(iid)
     if iid:
-        globals.items.selection_set(iid)
-        globals.selectedItem = globals.items.item(iid)["values"][0]
-        print(globals.selectedItem)
+        state.items.selection_set(iid)
+        state.selectedItem = state.items.item(iid)["values"][0]
+        print(state.selectedItem)
 
 
 def sort_col(col, reverse):
-    l = [(globals.items.set(k, col), k) for k in globals.items.get_children("")]
+    l = [(state.items.set(k, col), k) for k in state.items.get_children("")]
     if col == "Name" or col == "Type":
         l.sort(reverse=reverse)
     elif col == "Date modified":
@@ -177,10 +177,10 @@ def sort_col(col, reverse):
 
     # rearrange items in sorted positions
     for index, (val, k) in enumerate(l):
-        globals.items.move(k, "", index)
+        state.items.move(k, "", index)
 
     # reverse sort next time
-    globals.items.heading(col, command=partial(sort_col, col, not reverse))
+    state.items.heading(col, command=partial(sort_col, col, not reverse))
 
 
 def sort_key_dates(item):
@@ -196,25 +196,25 @@ def sort_key_size(item):
 
 
 def select_item(event):
-    iid = globals.items.identify_row(event.y)
+    iid = state.items.identify_row(event.y)
     if iid:
-        globals.items.selection_set(iid)
-        globals.selectedItem = globals.items.item(iid)["values"][0]
-        print(globals.selectedItem)
-        globals.items.focus(iid)  # Give focus to iid
+        state.items.selection_set(iid)
+        state.selectedItem = state.items.item(iid)["values"][0]
+        print(state.selectedItem)
+        state.items.focus(iid)  # Give focus to iid
 
 
 def cd_drive(drive, queryNames):
-    globals.cwdLabel.config(text=" " + drive)
-    globals.currDrive = drive
-    globals.fileNames = os.listdir(globals.currDrive)
-    os.chdir(globals.currDrive + "/")
+    state.cwdLabel.config(text=" " + drive)
+    state.currDrive = drive
+    state.fileNames = os.listdir(state.currDrive)
+    os.chdir(state.currDrive + "/")
     ui.refresh(queryNames)
 
 
 def write_theme(theme):
     with open(
-        globals.file_path + "../res/theme.txt", "w"
+        state.file_path + "../res/theme.txt", "w"
     ) as f:  # closes file automatically
         f.write(theme)
     ui.warning_popup()
@@ -227,6 +227,6 @@ def change_scale(multiplier, s):
 
 def change_font_size(size):
     with open(
-        globals.file_path + "../res/font.txt", "w"
+        state.file_path + "../res/font.txt", "w"
     ) as f:  # closes file automatically
         f.write(str(size))

@@ -1,7 +1,7 @@
 import ttkbootstrap as ttk
 import tkinter as tk
 from datetime import datetime
-import globals
+import state
 import psutil
 import func
 import ext
@@ -15,84 +15,84 @@ from ttkbootstrap.tooltip import ToolTip
 
 
 def create_window():
-    root = ttk.Window(themename=globals.theme)
+    root = ttk.Window(themename=state.theme)
     root.title("FilePilot")
     root.geometry("1280x720")
     root.resizable(True, True)
-    root.iconphoto(False, tk.PhotoImage(file=globals.file_path + "light/app.png"))
+    root.iconphoto(False, tk.PhotoImage(file=state.file_path + "light/app.png"))
     return root
 
 
 def refresh(queryNames):
     # Refresh Header
-    globals.cwdLabel.config(text=" " + os.getcwd().replace('\\', "  >  "), font=("TkDefaultFont", globals.font_size, "bold"))
+    state.cwdLabel.config(text=" " + os.getcwd().replace('\\', "  >  "), font=("TkDefaultFont", state.font_size, "bold"))
     # --Refresh Header
 
     # Refresh Browse
     fileSizesSum = 0
     if queryNames:  # if user gave query and pressed enter
-        globals.fileNames = queryNames
+        state.fileNames = queryNames
     else:
-        globals.fileNames = os.listdir(os.getcwd())
-    fileTypes = [""] * len(globals.fileNames)
-    fileSizes = [""] * len(globals.fileNames)
+        state.fileNames = os.listdir(os.getcwd())
+    fileTypes = [""] * len(state.fileNames)
+    fileSizes = [""] * len(state.fileNames)
     fileDateModified = []
-    for i in globals.items.get_children():  # delete data from previous directory
-        globals.items.delete(i)
-    for i in range(len(globals.fileNames)):
+    for i in state.items.get_children():  # delete data from previous directory
+        state.items.delete(i)
+    for i in range(len(state.fileNames)):
         try:
             # modification time of file
             fileDateModified.append(
-                datetime.fromtimestamp(os.path.getmtime(globals.fileNames[i])).strftime(
+                datetime.fromtimestamp(os.path.getmtime(state.fileNames[i])).strftime(
                     "%d-%m-%Y %I:%M"
                 )
             )
             # size of file
             fileSizes[i] = str(
-                round(os.stat(globals.fileNames[i]).st_size / 1024)
+                round(os.stat(state.fileNames[i]).st_size / 1024)
             )  # str->round->size of file in KB
             fileSizesSum += int(fileSizes[i])
-            fileSizes[i] = str(round(os.stat(globals.fileNames[i]).st_size / 1024)) + " KB"
+            fileSizes[i] = str(round(os.stat(state.fileNames[i]).st_size / 1024)) + " KB"
             # check file type
-            ext.extensions(fileTypes, globals.fileNames, i)
+            ext.extensions(fileTypes, state.fileNames, i)
 
             # insert
             if fileTypes[i] == "Directory":
-                globals.items.insert(
+                state.items.insert(
                     parent="",
                     index=i,
-                    values=(globals.fileNames[i], fileDateModified[i], fileTypes[i], ""),
-                    image=globals.folderIcon[0],
+                    values=(state.fileNames[i], fileDateModified[i], fileTypes[i], ""),
+                    image=state.folderIcon[0],
                 )
             else:
-                globals.items.insert(
+                state.items.insert(
                     parent="",
                     index=i,
                     values=(
-                        globals.fileNames[i],
+                        state.fileNames[i],
                         fileDateModified[i],
                         fileTypes[i],
                         fileSizes[i],
                     ),
-                    image=globals.fileIcon[0],
+                    image=state.fileIcon[0],
                 )
         except Exception as e:
             print(e)
     # --Refresh Browse
 
     # Draw browse
-    globals.items.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+    state.items.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
     # --Draw browse
 
     # Refresh Footer
-    globals.footer.config(
+    state.footer.config(
         text=" "
-        + str(len(globals.fileNames))
+        + str(len(state.fileNames))
         + " items | "
         + str(round(fileSizesSum / 1024, 1))
         + " MB Total"
     )
-    globals.footer.pack(fill=tk.BOTH)
+    state.footer.pack(fill=tk.BOTH)
     # --Refresh Footer
 
 
@@ -100,7 +100,7 @@ def create_widgets(window):
     s = ttk.Style()
 
     # Color selection for theme
-    if (globals.theme_mode == "dark"):
+    if (state.theme_mode == "dark"):
         bootstyle = "dark"
     else:
         bootstyle = "light"
@@ -108,79 +108,79 @@ def create_widgets(window):
     # Browse Frame
     browseFrame = ttk.Frame(window)
     scroll = ttk.Scrollbar(browseFrame, orient="vertical")
-    globals.items = ttk.Treeview(
+    state.items = ttk.Treeview(
         browseFrame,
         columns=("Name", "Date modified", "Type", "Size"),
         yscrollcommand=scroll.set,
         height=15,
         style="Custom.Treeview",
     )
-    scroll.config(command=globals.items.yview)  # scroll with mouse drag
+    scroll.config(command=state.items.yview)  # scroll with mouse drag
     # --Browse Frame
 
     # Footer Frame
     footerFrame = ttk.Frame(window)
-    globals.footer = ttk.Label(footerFrame)
+    state.footer = ttk.Label(footerFrame)
     grip = ttk.Sizegrip(footerFrame, bootstyle=bootstyle)
     # --Footer Frame
 
     # Setup icons
-    if (globals.theme_mode == "light"):
-        globals.folderIcon = [tk.PhotoImage(file=globals.file_path + "light/Folder-icon.png"), "light/Folder-icon.png"]
-        globals.fileIcon = [tk.PhotoImage(file=globals.file_path + "light/File-icon.png"), "light/File-icon.png"]
-        globals.backIcon = [tk.PhotoImage(file=globals.file_path + "light/back.png"), "light/back.png"]
-        globals.frontIcon = [tk.PhotoImage(file=globals.file_path + "light/front.png"), "light/front.png"]
-        globals.copyIcon = [tk.PhotoImage(file=globals.file_path + "light/copy.png"), "light/copy.png"]
-        globals.cpuIcon = [tk.PhotoImage(file=globals.file_path + "light/cpu.png"), "light/cpu.png"]
-        globals.deleteIcon = [tk.PhotoImage(file=globals.file_path + "light/delete.png"), "light/delete.png"]
-        globals.driveIcon = [tk.PhotoImage(file=globals.file_path + "light/drive.png"), "light/drive.png"]
-        globals.fontIcon = [tk.PhotoImage(file=globals.file_path + "light/font.png"), "light/font.png"]
-        globals.appIcon = [tk.PhotoImage(file=globals.file_path + "light/app.png"), "light/app.png"]
-        globals.infoIcon = [tk.PhotoImage(file=globals.file_path + "light/info.png"), "light/info.png"]
-        globals.memoryIcon = [tk.PhotoImage(file=globals.file_path + "light/memory.png"), "light/memory.png"]
-        globals.networkIcon = [tk.PhotoImage(file=globals.file_path + "light/network.png"), "light/network.png"]
-        globals.pasteIcon = [tk.PhotoImage(file=globals.file_path + "light/paste.png"), "light/paste.png"]
-        globals.pieIcon = [tk.PhotoImage(file=globals.file_path + "light/pie.png"), "light/pie.png"]
-        globals.processIcon = [tk.PhotoImage(file=globals.file_path + "light/process.png"), "light/process.png"]
-        globals.reloadIcon = [tk.PhotoImage(file=globals.file_path + "light/reload.png"), "light/reload.png"]
-        globals.renameIcon = [tk.PhotoImage(file=globals.file_path + "light/rename.png"), "light/rename.png"]
-        globals.scaleIcon = [tk.PhotoImage(file=globals.file_path + "light/scale.png"), "light/scale.png"]
-        globals.themesIcon = [tk.PhotoImage(file=globals.file_path + "light/themes.png"), "light/themes.png"]
-        globals.exitIcon = [tk.PhotoImage(file=globals.file_path + "light/exit.png"), "light/exit.png"]
+    if (state.theme_mode == "light"):
+        state.folderIcon = [tk.PhotoImage(file=state.file_path + "light/Folder-icon.png"), "light/Folder-icon.png"]
+        state.fileIcon = [tk.PhotoImage(file=state.file_path + "light/File-icon.png"), "light/File-icon.png"]
+        state.backIcon = [tk.PhotoImage(file=state.file_path + "light/back.png"), "light/back.png"]
+        state.frontIcon = [tk.PhotoImage(file=state.file_path + "light/front.png"), "light/front.png"]
+        state.copyIcon = [tk.PhotoImage(file=state.file_path + "light/copy.png"), "light/copy.png"]
+        state.cpuIcon = [tk.PhotoImage(file=state.file_path + "light/cpu.png"), "light/cpu.png"]
+        state.deleteIcon = [tk.PhotoImage(file=state.file_path + "light/delete.png"), "light/delete.png"]
+        state.driveIcon = [tk.PhotoImage(file=state.file_path + "light/drive.png"), "light/drive.png"]
+        state.fontIcon = [tk.PhotoImage(file=state.file_path + "light/font.png"), "light/font.png"]
+        state.appIcon = [tk.PhotoImage(file=state.file_path + "light/app.png"), "light/app.png"]
+        state.infoIcon = [tk.PhotoImage(file=state.file_path + "light/info.png"), "light/info.png"]
+        state.memoryIcon = [tk.PhotoImage(file=state.file_path + "light/memory.png"), "light/memory.png"]
+        state.networkIcon = [tk.PhotoImage(file=state.file_path + "light/network.png"), "light/network.png"]
+        state.pasteIcon = [tk.PhotoImage(file=state.file_path + "light/paste.png"), "light/paste.png"]
+        state.pieIcon = [tk.PhotoImage(file=state.file_path + "light/pie.png"), "light/pie.png"]
+        state.processIcon = [tk.PhotoImage(file=state.file_path + "light/process.png"), "light/process.png"]
+        state.reloadIcon = [tk.PhotoImage(file=state.file_path + "light/reload.png"), "light/reload.png"]
+        state.renameIcon = [tk.PhotoImage(file=state.file_path + "light/rename.png"), "light/rename.png"]
+        state.scaleIcon = [tk.PhotoImage(file=state.file_path + "light/scale.png"), "light/scale.png"]
+        state.themesIcon = [tk.PhotoImage(file=state.file_path + "light/themes.png"), "light/themes.png"]
+        state.exitIcon = [tk.PhotoImage(file=state.file_path + "light/exit.png"), "light/exit.png"]
     else:
-        globals.folderIcon = [tk.PhotoImage(file=globals.file_path + "dark/Folder-icon.png"), "dark/Folder-icon.png"]
-        globals.fileIcon = [tk.PhotoImage(file=globals.file_path + "dark/File-icon.png"), "dark/File-icon.png"]
-        globals.backIcon = [tk.PhotoImage(file=globals.file_path + "dark/back.png"), "dark/back.png"]
-        globals.frontIcon = [tk.PhotoImage(file=globals.file_path + "dark/front.png"), "dark/front.png"]
-        globals.copyIcon = [tk.PhotoImage(file=globals.file_path + "dark/copy.png"), "dark/copy.png"]
-        globals.cpuIcon = [tk.PhotoImage(file=globals.file_path + "dark/cpu.png"), "dark/cpu.png"]
-        globals.deleteIcon = [tk.PhotoImage(file=globals.file_path + "dark/delete.png"), "dark/delete.png"]
-        globals.driveIcon = [tk.PhotoImage(file=globals.file_path + "dark/drive.png"), "dark/drive.png"]
-        globals.fontIcon = [tk.PhotoImage(file=globals.file_path + "dark/font.png"), "dark/font.png"]
-        globals.appIcon = [tk.PhotoImage(file=globals.file_path + "dark/app.png"), "dark/app.png"]
-        globals.infoIcon = [tk.PhotoImage(file=globals.file_path + "dark/info.png"), "dark/info.png"]
-        globals.memoryIcon = [tk.PhotoImage(file=globals.file_path + "dark/memory.png"), "dark/memory.png"]
-        globals.networkIcon = [tk.PhotoImage(file=globals.file_path + "dark/network.png"), "dark/network.png"]
-        globals.pasteIcon = [tk.PhotoImage(file=globals.file_path + "dark/paste.png"), "dark/paste.png"]
-        globals.pieIcon = [tk.PhotoImage(file=globals.file_path + "dark/pie.png"), "dark/pie.png"]
-        globals.processIcon = [tk.PhotoImage(file=globals.file_path + "dark/process.png"), "dark/process.png"]
-        globals.reloadIcon = [tk.PhotoImage(file=globals.file_path + "dark/reload.png"), "dark/reload.png"]
-        globals.renameIcon = [tk.PhotoImage(file=globals.file_path + "dark/rename.png"), "dark/rename.png"]
-        globals.scaleIcon = [tk.PhotoImage(file=globals.file_path + "dark/scale.png"), "dark/scale.png"]
-        globals.themesIcon = [tk.PhotoImage(file=globals.file_path + "dark/themes.png"), "dark/themes.png"]
-        globals.exitIcon = [tk.PhotoImage(file=globals.file_path + "dark/exit.png"), "dark/exit.png"]
+        state.folderIcon = [tk.PhotoImage(file=state.file_path + "dark/Folder-icon.png"), "dark/Folder-icon.png"]
+        state.fileIcon = [tk.PhotoImage(file=state.file_path + "dark/File-icon.png"), "dark/File-icon.png"]
+        state.backIcon = [tk.PhotoImage(file=state.file_path + "dark/back.png"), "dark/back.png"]
+        state.frontIcon = [tk.PhotoImage(file=state.file_path + "dark/front.png"), "dark/front.png"]
+        state.copyIcon = [tk.PhotoImage(file=state.file_path + "dark/copy.png"), "dark/copy.png"]
+        state.cpuIcon = [tk.PhotoImage(file=state.file_path + "dark/cpu.png"), "dark/cpu.png"]
+        state.deleteIcon = [tk.PhotoImage(file=state.file_path + "dark/delete.png"), "dark/delete.png"]
+        state.driveIcon = [tk.PhotoImage(file=state.file_path + "dark/drive.png"), "dark/drive.png"]
+        state.fontIcon = [tk.PhotoImage(file=state.file_path + "dark/font.png"), "dark/font.png"]
+        state.appIcon = [tk.PhotoImage(file=state.file_path + "dark/app.png"), "dark/app.png"]
+        state.infoIcon = [tk.PhotoImage(file=state.file_path + "dark/info.png"), "dark/info.png"]
+        state.memoryIcon = [tk.PhotoImage(file=state.file_path + "dark/memory.png"), "dark/memory.png"]
+        state.networkIcon = [tk.PhotoImage(file=state.file_path + "dark/network.png"), "dark/network.png"]
+        state.pasteIcon = [tk.PhotoImage(file=state.file_path + "dark/paste.png"), "dark/paste.png"]
+        state.pieIcon = [tk.PhotoImage(file=state.file_path + "dark/pie.png"), "dark/pie.png"]
+        state.processIcon = [tk.PhotoImage(file=state.file_path + "dark/process.png"), "dark/process.png"]
+        state.reloadIcon = [tk.PhotoImage(file=state.file_path + "dark/reload.png"), "dark/reload.png"]
+        state.renameIcon = [tk.PhotoImage(file=state.file_path + "dark/rename.png"), "dark/rename.png"]
+        state.scaleIcon = [tk.PhotoImage(file=state.file_path + "dark/scale.png"), "dark/scale.png"]
+        state.themesIcon = [tk.PhotoImage(file=state.file_path + "dark/themes.png"), "dark/themes.png"]
+        state.exitIcon = [tk.PhotoImage(file=state.file_path + "dark/exit.png"), "dark/exit.png"]
 
     # Header Frame
-    refreshIcon = tk.PhotoImage(file=globals.file_path + globals.reloadIcon[1])
-    backArrowIcon = tk.PhotoImage(file=globals.file_path + globals.backIcon[1])
-    frontArrowIcon = tk.PhotoImage(file=globals.file_path + globals.frontIcon[1])
+    refreshIcon = tk.PhotoImage(file=state.file_path + state.reloadIcon[1])
+    backArrowIcon = tk.PhotoImage(file=state.file_path + state.backIcon[1])
+    frontArrowIcon = tk.PhotoImage(file=state.file_path + state.frontIcon[1])
     headerFrame = ttk.Frame()
-    globals.cwdLabel = ttk.Label(
+    state.cwdLabel = ttk.Label(
         headerFrame,
         text=" " + os.getcwd(),
         relief="flat",
     )
-    searchEntry = ttk.Entry(headerFrame, width=30, font=("TkDefaultFont", globals.font_size))
+    searchEntry = ttk.Entry(headerFrame, width=30, font=("TkDefaultFont", state.font_size))
     searchEntry.insert(0, "Search files..")
     searchEntry.bind("<Button-1>", partial(func.click, searchEntry))
     searchEntry.bind("<FocusOut>", partial(func.focus_out, searchEntry, window))
@@ -210,62 +210,62 @@ def create_widgets(window):
     # --Header Frame
 
     # imgs
-    open_img = Image.open(globals.file_path + globals.appIcon[1])
+    open_img = Image.open(state.file_path + state.appIcon[1])
     open_photo = ImageTk.PhotoImage(open_img)
 
-    refresh_img = Image.open(globals.file_path + globals.reloadIcon[1])
+    refresh_img = Image.open(state.file_path + state.reloadIcon[1])
     refresh_photo = ImageTk.PhotoImage(refresh_img)
 
-    rename_img = Image.open(globals.file_path + globals.renameIcon[1])
+    rename_img = Image.open(state.file_path + state.renameIcon[1])
     rename_photo = ImageTk.PhotoImage(rename_img)
 
-    drive_img = Image.open(globals.file_path + globals.driveIcon[1])
+    drive_img = Image.open(state.file_path + state.driveIcon[1])
     drive_photo = ImageTk.PhotoImage(drive_img)
 
-    info_img = Image.open(globals.file_path + globals.infoIcon[1])
+    info_img = Image.open(state.file_path + state.infoIcon[1])
     info_photo = ImageTk.PhotoImage(info_img)
 
-    pie_img = Image.open(globals.file_path + globals.pieIcon[1])
+    pie_img = Image.open(state.file_path + state.pieIcon[1])
     pie_photo = ImageTk.PhotoImage(pie_img)
 
-    cpu_img = Image.open(globals.file_path + globals.cpuIcon[1])
+    cpu_img = Image.open(state.file_path + state.cpuIcon[1])
     cpu_photo = ImageTk.PhotoImage(cpu_img)
 
-    memory_img = Image.open(globals.file_path + globals.memoryIcon[1])
+    memory_img = Image.open(state.file_path + state.memoryIcon[1])
     memory_photo = ImageTk.PhotoImage(memory_img)
 
-    network_img = Image.open(globals.file_path + globals.networkIcon[1])
+    network_img = Image.open(state.file_path + state.networkIcon[1])
     network_photo = ImageTk.PhotoImage(network_img)
 
-    process_img = Image.open(globals.file_path + globals.processIcon[1])
+    process_img = Image.open(state.file_path + state.processIcon[1])
     process_photo = ImageTk.PhotoImage(process_img)
 
-    file_img = Image.open(globals.file_path + globals.fileIcon[1])
+    file_img = Image.open(state.file_path + state.fileIcon[1])
     file_photo = ImageTk.PhotoImage(file_img)
 
-    dir_img = Image.open(globals.file_path + globals.folderIcon[1])
+    dir_img = Image.open(state.file_path + state.folderIcon[1])
     dir_photo = ImageTk.PhotoImage(dir_img)
 
-    themes_img = Image.open(globals.file_path + globals.themesIcon[1])
+    themes_img = Image.open(state.file_path + state.themesIcon[1])
     themes_photo = ImageTk.PhotoImage(themes_img)
 
-    scale_img = Image.open(globals.file_path + globals.scaleIcon[1])
+    scale_img = Image.open(state.file_path + state.scaleIcon[1])
     scale_photo = ImageTk.PhotoImage(scale_img)
 
-    font_img = Image.open(globals.file_path + globals.fontIcon[1])
+    font_img = Image.open(state.file_path + state.fontIcon[1])
     font_photo = ImageTk.PhotoImage(font_img)
 
-    copy_img = Image.open(globals.file_path + globals.copyIcon[1])
+    copy_img = Image.open(state.file_path + state.copyIcon[1])
     copy_photo = ImageTk.PhotoImage(copy_img)
 
-    paste_img = Image.open(globals.file_path + globals.pasteIcon[1])
+    paste_img = Image.open(state.file_path + state.pasteIcon[1])
     paste_photo = ImageTk.PhotoImage(paste_img)
 
-    delete_img = Image.open(globals.file_path + globals.deleteIcon[1])
+    delete_img = Image.open(state.file_path + state.deleteIcon[1])
     delete_photo = ImageTk.PhotoImage(delete_img)
 
     # Right click menu
-    m = ttk.Menu(window, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    m = ttk.Menu(window, tearoff=False, font=("TkDefaultFont", state.font_size))
     m.add_command(
         label="Open",
         image=open_photo,
@@ -310,57 +310,57 @@ def create_widgets(window):
     )
     # --Right click menu
 
-    s.configure(".", font=("TkDefaultFont", globals.font_size))  # set font size
+    s.configure(".", font=("TkDefaultFont", state.font_size))  # set font size
     s.configure("Treeview", rowheight=28)  # customize treeview
     s.configure(
-        "Treeview.Heading", font=("TkDefaultFont", str(int(globals.font_size) + 1), "bold")
+        "Treeview.Heading", font=("TkDefaultFont", str(int(state.font_size) + 1), "bold")
     )
     s.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])  # remove borders
 
-    globals.items.column("#0", width=40, stretch=tk.NO)
-    globals.items.column("Name", anchor=tk.W, width=150, minwidth=120)
-    globals.items.column("Date modified", anchor=tk.CENTER, width=200, minwidth=120)
-    globals.items.column("Size", anchor=tk.CENTER, width=80, minwidth=60)
-    globals.items.column("Type", anchor=tk.CENTER, width=120, minwidth=60)
-    globals.items.heading(
+    state.items.column("#0", width=40, stretch=tk.NO)
+    state.items.column("Name", anchor=tk.W, width=150, minwidth=120)
+    state.items.column("Date modified", anchor=tk.CENTER, width=200, minwidth=120)
+    state.items.column("Size", anchor=tk.CENTER, width=80, minwidth=60)
+    state.items.column("Type", anchor=tk.CENTER, width=120, minwidth=60)
+    state.items.heading(
         "Name",
         text="Name",
         anchor=tk.CENTER,
         command=partial(func.sort_col, "Name", False),
     )
-    globals.items.heading(
+    state.items.heading(
         "Date modified",
         text="Date modified",
         anchor=tk.CENTER,
         command=partial(func.sort_col, "Date modified", False),
     )
-    globals.items.heading(
+    state.items.heading(
         "Type",
         text="Type",
         anchor=tk.CENTER,
         command=partial(func.sort_col, "Type", False),
     )
-    globals.items.heading(
+    state.items.heading(
         "Size",
         text="Size",
         anchor=tk.CENTER,
         command=partial(func.sort_col, "Size", False),
     )
-    globals.items.bind(
+    state.items.bind(
         "<Double-1>",
         func.on_double_click,
     )  # command on double click
-    globals.items.bind("<ButtonRelease-1>", func.select_item)
-    globals.items.bind("<Button-3>", partial(func.on_right_click, m))  # command on right click
-    globals.items.bind("<Up>", func.up_key)  # bind up arrow key
-    globals.items.bind("<Down>", func.down_key)  # bind down arrow key
+    state.items.bind("<ButtonRelease-1>", func.select_item)
+    state.items.bind("<Button-3>", partial(func.on_right_click, m))  # command on right click
+    state.items.bind("<Up>", func.up_key)  # bind up arrow key
+    state.items.bind("<Down>", func.down_key)  # bind down arrow key
     # --Browse Frame
 
     # Menu bar
-    bar = ttk.Menu(window, font=("TkDefaultFont", globals.font_size))
+    bar = ttk.Menu(window, font=("TkDefaultFont", state.font_size))
     window.config(menu=bar)
 
-    file_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    file_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     file_menu.add_command(
         label="Open",
         image=open_photo,
@@ -401,12 +401,12 @@ def create_widgets(window):
     file_menu.add_separator()
     file_menu.add_command(
         label="Exit", 
-        image=globals.exitIcon[0],
+        image=state.exitIcon[0],
         compound="left",
         command=window.destroy)
 
-    drives_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
-    for drive in globals.available_drives:
+    drives_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
+    for drive in state.available_drives:
         drives_menu.add_command(
             label=drive,
             image=drive_photo,
@@ -414,7 +414,7 @@ def create_widgets(window):
             command=partial(func.cd_drive, drive, []),
         )
 
-    system_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    system_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     system_menu.add_command(
         label="Drives",
         image=pie_photo,
@@ -437,21 +437,21 @@ def create_widgets(window):
         command=partial(processes_win, window),
     )
 
-    sub_themes = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
-    sub_themes.add_command(label="Darkly", command=partial(func.write_theme, globals.Darkly))
-    sub_themes.add_command(label="Solar Dark", command=partial(func.write_theme, globals.solarD))
+    sub_themes = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
+    sub_themes.add_command(label="Darkly", command=partial(func.write_theme, state.Darkly))
+    sub_themes.add_command(label="Solar Dark", command=partial(func.write_theme, state.solarD))
     sub_themes.add_command(
-        label="Superhero Dark", command=partial(func.write_theme, globals.superheroD)
+        label="Superhero Dark", command=partial(func.write_theme, state.superheroD)
     )
-    sub_themes.add_command(label="Cyborg Dark", command=partial(func.write_theme, globals.CyborgD))
-    sub_themes.add_command(label="Vapor Dark", command=partial(func.write_theme, globals.VaporD))
+    sub_themes.add_command(label="Cyborg Dark", command=partial(func.write_theme, state.CyborgD))
+    sub_themes.add_command(label="Vapor Dark", command=partial(func.write_theme, state.VaporD))
     sub_themes.add_separator()
-    sub_themes.add_command(label="Litera Light", command=partial(func.write_theme, globals.literaL))
-    sub_themes.add_command(label="Minty Light", command=partial(func.write_theme, globals.mintyL))
-    sub_themes.add_command(label="Morph Light", command=partial(func.write_theme, globals.morphL))
-    sub_themes.add_command(label="Yeti Light", command=partial(func.write_theme, globals.yetiL))
+    sub_themes.add_command(label="Litera Light", command=partial(func.write_theme, state.literaL))
+    sub_themes.add_command(label="Minty Light", command=partial(func.write_theme, state.mintyL))
+    sub_themes.add_command(label="Morph Light", command=partial(func.write_theme, state.morphL))
+    sub_themes.add_command(label="Yeti Light", command=partial(func.write_theme, state.yetiL))
 
-    sub_font_size = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    sub_font_size = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     sub_font_size.add_command(label="14", command=partial(change_font_popup, 14))
     sub_font_size.add_command(label="12", command=partial(change_font_popup, 12))
     sub_font_size.add_command(label="11", command=partial(change_font_popup, 11))
@@ -462,14 +462,14 @@ def create_widgets(window):
     sub_font_size.add_command(label="8", command=partial(change_font_popup, 8))
     sub_font_size.add_command(label="7", command=partial(change_font_popup, 7))
 
-    sub_scale = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    sub_scale = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     sub_scale.add_command(label="150%", command=partial(func.change_scale, 1.5, s))
     sub_scale.add_command(label="125%", command=partial(func.change_scale, 1.25, s))
     sub_scale.add_command(label="100%", command=partial(func.change_scale, 1.0, s))
     sub_scale.add_command(label="75%", command=partial(func.change_scale, 0.75, s))
     sub_scale.add_command(label="50%", command=partial(func.change_scale, 0.5, s))
 
-    preferences_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    preferences_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     preferences_menu.add_cascade(
         label="Themes", image=themes_photo, compound="left", menu=sub_themes
     )
@@ -480,12 +480,12 @@ def create_widgets(window):
         label="Font size", image=font_photo, compound="left", menu=sub_font_size
     )
 
-    help_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    help_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     help_menu.add_command(
         label="Keybinds", image=info_photo, compound="left", command=keybinds
     )
 
-    about_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", globals.font_size))
+    about_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     about_menu.add_command(
         label="About FilePilot", command=about_popup, image=info_photo, compound="left"
     )
@@ -502,7 +502,7 @@ def create_widgets(window):
     scroll.pack(side=tk.RIGHT, fill=tk.BOTH)
     backButton.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
     forwardButton.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
-    globals.cwdLabel.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH, expand=True)
+    state.cwdLabel.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH, expand=True)
     refreshButton.pack(side=tk.LEFT, padx=1, pady=10, fill=tk.BOTH)
     searchEntry.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
     grip.pack(side=tk.RIGHT, fill=tk.BOTH, padx=2, pady=2)
@@ -517,27 +517,27 @@ def create_widgets(window):
     )  # on enter press, run search1
 
     # img references
-    globals.photo_ref.append(backArrowIcon)
-    globals.photo_ref.append(frontArrowIcon)
-    globals.photo_ref.append(refreshIcon)
-    globals.photo_ref.append(open_photo)
-    globals.photo_ref.append(refresh_photo)
-    globals.photo_ref.append(rename_photo)
-    globals.photo_ref.append(drive_photo)
-    globals.photo_ref.append(info_photo)
-    globals.photo_ref.append(pie_photo)
-    globals.photo_ref.append(cpu_photo)
-    globals.photo_ref.append(memory_photo)
-    globals.photo_ref.append(network_photo)
-    globals.photo_ref.append(process_photo)
-    globals.photo_ref.append(file_photo)
-    globals.photo_ref.append(dir_photo)
-    globals.photo_ref.append(themes_photo)
-    globals.photo_ref.append(scale_photo)
-    globals.photo_ref.append(font_photo)
-    globals.photo_ref.append(copy_photo)
-    globals.photo_ref.append(paste_photo)
-    globals.photo_ref.append(delete_photo)
+    state.photo_ref.append(backArrowIcon)
+    state.photo_ref.append(frontArrowIcon)
+    state.photo_ref.append(refreshIcon)
+    state.photo_ref.append(open_photo)
+    state.photo_ref.append(refresh_photo)
+    state.photo_ref.append(rename_photo)
+    state.photo_ref.append(drive_photo)
+    state.photo_ref.append(info_photo)
+    state.photo_ref.append(pie_photo)
+    state.photo_ref.append(cpu_photo)
+    state.photo_ref.append(memory_photo)
+    state.photo_ref.append(network_photo)
+    state.photo_ref.append(process_photo)
+    state.photo_ref.append(file_photo)
+    state.photo_ref.append(dir_photo)
+    state.photo_ref.append(themes_photo)
+    state.photo_ref.append(scale_photo)
+    state.photo_ref.append(font_photo)
+    state.photo_ref.append(copy_photo)
+    state.photo_ref.append(paste_photo)
+    state.photo_ref.append(delete_photo)
 
     # wrappers for keybinds
     window.bind("<F5>", wrap_refresh)
@@ -622,10 +622,10 @@ def new_dir_popup():
 
 
 def rename_popup():
-    if globals.items.focus() != "":
+    if state.items.focus() != "":
         try:
             name = Querybox.get_string(prompt="Name: ", title="Rename")
-            old = os.getcwd() + "/" + globals.selectedItem
+            old = os.getcwd() + "/" + state.selectedItem
             if name is None:
                 name = ""
             os.rename(old, name)
@@ -654,7 +654,7 @@ def paste_popup(t1):
 
 
 def del_file_popup():
-    if globals.items.focus() != "":  # if there is a focused item
+    if state.items.focus() != "":  # if there is a focused item
         answer = Messagebox.yesno(
             message="Are you sure?\nThis file/directory will be deleted permanently.",
             alert=True,
@@ -674,11 +674,11 @@ def del_file_popup():
 def drive_stats(window):
     top = ttk.Toplevel(window)
     top.resizable(False, False)
-    top.iconphoto(False, tk.PhotoImage(file=globals.file_path + globals.infoIcon[1]))
+    top.iconphoto(False, tk.PhotoImage(file=state.file_path + state.infoIcon[1]))
     top.title("Drives")
 
     meters = []
-    for drive in globals.available_drives:
+    for drive in state.available_drives:
         meters.append(
             ttk.Meter(
                 top,
@@ -771,7 +771,7 @@ def processes_win(window):
     top = ttk.Toplevel(window)
     top.geometry("1024x600")
     top.resizable(True, True)
-    top.iconphoto(False, tk.PhotoImage(file=globals.file_path + globals.processIcon[1]))
+    top.iconphoto(False, tk.PhotoImage(file=state.file_path + state.processIcon[1]))
     top.title("Processes")
     scroll = ttk.Scrollbar(top, orient="vertical")
 
