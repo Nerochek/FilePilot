@@ -187,13 +187,13 @@ def create_widgets(window):
     backButton = ttk.Button(
         headerFrame,
         image=backArrowIcon,
-        command=func.previous,
+        command=func.go_back,
         bootstyle=bootstyle,
     )
     forwardButton = ttk.Button(
         headerFrame,
         image=frontArrowIcon,
-        command=func.next,
+        command=func.go_forward,
         bootstyle=bootstyle,
     )
     refreshButton = ttk.Button(

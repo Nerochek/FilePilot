@@ -52,13 +52,13 @@ def focus_out(searchEntry, window, event):
     window.focus()
 
 
-def previous():
+def go_back():
     state.lastDirectory = os.getcwd()
     os.chdir("../")
     ui.refresh([])
 
 
-def next():
+def go_forward():
     try:
         os.chdir(state.lastDirectory)
         ui.refresh([])
