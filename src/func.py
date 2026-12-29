@@ -26,13 +26,12 @@ def check_platform():
 def read_theme():
     with open(state.file_path + "../res/theme.txt") as f:  # closes file automatically
         state.theme = f.readline()
-        if (state.theme == state.literaL or state.theme == state.mintyL 
-            or state.theme == state.morphL or state.theme == state.yetiL):
+        if state.theme in constants.LIGHT_THEMES:
             state.theme_mode = "light"
         else:
             state.theme_mode = "dark"
     if state.theme == "":  # if theme.txt is empty, set default theme
-        state.theme = state.literaL
+        state.theme = constants.LITERA
         state.theme_mode = "light"
 
 

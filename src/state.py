@@ -37,16 +37,3 @@ renameIcon: list
 scaleIcon: list
 themesIcon: list
 exitIcon: list
-
-# available themes
-# Dark
-solarD = "solar"
-superheroD = "superhero"
-Darkly = "darkly"
-CyborgD = "cyborg"
-VaporD = "vapor"
-# Light
-literaL = "litera"  # default theme
-mintyL = "minty"
-morphL = "morph"
-yetiL = "yeti"

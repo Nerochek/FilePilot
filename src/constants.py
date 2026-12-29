@@ -10,3 +10,17 @@ DEFAULT_ROW_HEIGHT = 28
 # Interface
 DATE_FORMAT = "%d-%m-%Y %I:%M"
 SEARCH_PLACEHOLDER = "Search files.."
+
+# Dark themes
+DARKLY = "darkly"
+SOLAR = "solar"
+SUPERHERO = "superhero"
+CYBORG = "cyborg"
+VAPOR = "vapor"
+
+# Light themes
+LITERA = "litera"  # default theme
+MINTY = "minty"
+MORPH = "morph"
+YETI = "yeti"
+LIGHT_THEMES = (LITERA, MINTY, MORPH, YETI)
