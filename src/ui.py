@@ -6,6 +6,7 @@ import psutil
 import func
 import ext
 import os
+import constants
 
 from functools import partial
 from PIL import Image, ImageTk
@@ -44,15 +45,15 @@ def refresh(query_names):
             # modification time of file
             file_date_modified.append(
                 datetime.fromtimestamp(os.path.getmtime(state.file_names[i])).strftime(
-                    "%d-%m-%Y %I:%M"
+                    constants.DATE_FORMAT
                 )
             )
             # size of file
             file_sizes[i] = str(
-                round(os.stat(state.file_names[i]).st_size / 1024)
+                round(os.stat(state.file_names[i]).st_size / constants.BYTES_IN_KB)
             )  # str->round->size of file in KB
             file_sizes_sum += int(file_sizes[i])
-            file_sizes[i] = str(round(os.stat(state.file_names[i]).st_size / 1024)) + " KB"
+            file_sizes[i] = str(round(os.stat(state.file_names[i]).st_size / constants.BYTES_IN_KB)) + " KB"
             # check file type
             ext.extensions(file_types, state.file_names, i)
 
@@ -89,7 +90,7 @@ def refresh(query_names):
         text=" "
         + str(len(state.file_names))
         + " items | "
-        + str(round(file_sizes_sum / 1024, 1))
+        + str(round(file_sizes_sum / constants.KB_IN_MB, 1))
         + " MB Total"
     )
     state.footer.pack(fill=tk.BOTH)
@@ -181,7 +182,7 @@ def create_widgets(window):
         relief="flat",
     )
     search_entry = ttk.Entry(header_frame, width=30, font=("TkDefaultFont", state.font_size))
-    search_entry.insert(0, "Search files..")
+    search_entry.insert(0, constants.SEARCH_PLACEHOLDER)
     search_entry.bind("<Button-1>", partial(func.click, search_entry))
     search_entry.bind("<FocusOut>", partial(func.focus_out, search_entry, window))
     back_button = ttk.Button(
@@ -311,7 +312,7 @@ def create_widgets(window):
     # --Right click menu
 
     s.configure(".", font=("TkDefaultFont", state.font_size))  # set font size
-    s.configure("Treeview", rowheight=28)  # customize treeview
+    s.configure("Treeview", rowheight=constants.DEFAULT_ROW_HEIGHT)  # customize treeview
     s.configure(
         "Treeview.Heading", font=("TkDefaultFont", str(int(state.font_size) + 1), "bold")
     )
@@ -691,15 +692,15 @@ def drive_stats(window):
                 subtext="GB Used",
                 textright="/ "
                 + str(
-                    round(psutil.disk_usage(drive).total / (1024 * 1024 * 1024))
+                    round(psutil.disk_usage(drive).total / constants.BYTES_IN_GB)
                 ),  # converts bytes to GB
                 textleft=drive,
                 interactive=False,
                 amounttotal=round(
-                    psutil.disk_usage(drive).total / (1024 * 1024 * 1024)
+                    psutil.disk_usage(drive).total / constants.BYTES_IN_GB
                 ),  # converts bytes to GB
                 amountused=round(
-                    psutil.disk_usage(drive).used / (1024 * 1024 * 1024)
+                    psutil.disk_usage(drive).used / constants.BYTES_IN_GB
                 ),  # converts bytes to GB
             )
         )
@@ -730,9 +731,9 @@ def cpu_stats():
 
 def memory_stats():
     memory_per = psutil.virtual_memory().percent
-    memory_total = round(psutil.virtual_memory().total / (1024 * 1024 * 1024), 2)
-    memory_used = round(psutil.virtual_memory().used / (1024 * 1024 * 1024), 2)
-    memory_avail = round(psutil.virtual_memory().available / (1024 * 1024 * 1024), 2)
+    memory_total = round(psutil.virtual_memory().total / constants.BYTES_IN_GB, 2)
+    memory_used = round(psutil.virtual_memory().used / constants.BYTES_IN_GB, 2)
+    memory_avail = round(psutil.virtual_memory().available / constants.BYTES_IN_GB, 2)
     Messagebox.ok(
         message="Usage: "
         + str(memory_per)
@@ -758,10 +759,10 @@ def network_stats():
             str(key)
             + ":\n"
             + "Sent: "
-            + str(round(value.bytes_sent / (1024 * 1024 * 1024), 2))
+            + str(round(value.bytes_sent / constants.BYTES_IN_GB, 2))
             + " GB\n"
             + "Received: "
-            + str(round(value.bytes_recv / (1024 * 1024 * 1024), 2))
+            + str(round(value.bytes_recv / constants.BYTES_IN_GB, 2))
             + " GB\n\n"
         )
     Messagebox.ok(message=mes, title="Network")
@@ -779,7 +780,7 @@ def processes_win(window):
     for i in psutil.pids():
         p = psutil.Process(i)
         processes_list.append(
-            (p.name(), p.pid, p.status(), str(round(p.memory_info().rss / 1024)) + "KB")
+            (p.name(), p.pid, p.status(), str(round(p.memory_info().rss / constants.BYTES_IN_KB)) + "KB")
         )
 
     processes = ttk.Treeview(

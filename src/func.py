@@ -3,6 +3,8 @@ import shutil
 import state
 import threading
 import subprocess
+import string
+import constants
 from datetime import datetime
 
 from functools import partial
@@ -13,8 +15,8 @@ import ui
 def check_platform():
     if platform == "win32":
         state.available_drives = [
-            chr(x) + ":" for x in range(65, 91) if os.path.exists(chr(x) + ":")
-        ]  # 65-91 -> search for drives A-Z
+            letter + ":" for letter in string.ascii_uppercase if os.path.exists(letter + ":")
+        ]
         state.curr_drive = state.available_drives[0]  # current selected drive
     elif platform == "linux":
         state.available_drives = "/"
@@ -38,17 +40,17 @@ def read_font():
     with open(state.file_path + "../res/font.txt") as f:  # closes file automatically
         state.font_size = f.readline()
     if state.font_size == "":  # if font.txt is empty, set default font
-        state.font_size = 10
+        state.font_size = constants.DEFAULT_FONT_SIZE
 
 
 def click(search_entry, event):
-    if search_entry.get() == "Search files..":
+    if search_entry.get() == constants.SEARCH_PLACEHOLDER:
         search_entry.delete(0, "end")
 
 
 def focus_out(search_entry, window, event):
     search_entry.delete(0, "end")
-    search_entry.insert(0, "Search files..")
+    search_entry.insert(0, constants.SEARCH_PLACEHOLDER)
     window.focus()
 
 
@@ -184,7 +186,7 @@ def sort_col(col, reverse):
 
 
 def sort_key_dates(item):
-    return datetime.strptime(item[0], "%d-%m-%Y %I:%M")
+    return datetime.strptime(item[0], constants.DATE_FORMAT)
 
 
 def sort_key_size(item):
@@ -221,7 +223,7 @@ def write_theme(theme):
 
 
 def change_scale(multiplier, s):
-    scale = round(multiplier * 28)  # 28 is default
+    scale = round(multiplier * constants.DEFAULT_ROW_HEIGHT)
     s.configure("Treeview", rowheight=scale)
 
 
