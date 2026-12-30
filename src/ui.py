@@ -9,9 +9,8 @@ import os
 import constants
 
 from functools import partial
-from ttkbootstrap.dialogs.dialogs import Messagebox
-from ttkbootstrap.dialogs.dialogs import Querybox
-from ttkbootstrap.tooltip import ToolTip
+from ttkbootstrap.dialogs import Messagebox, Querybox
+from ttkbootstrap.widgets import ToolTip
 
 
 def create_window():
