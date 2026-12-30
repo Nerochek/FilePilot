@@ -149,22 +149,19 @@ def paste():
             print(e)
 
 
-def up_key(event):
-    iid = state.items.focus()
-    iid = state.items.prev(iid)
+def select_row(iid):
     if iid:
         state.items.selection_set(iid)
         state.selected_item = state.items.item(iid)["values"][0]
         print(state.selected_item)
+
+
+def up_key(event):
+    select_row(state.items.prev(state.items.focus()))
 
 
 def down_key(event):
-    iid = state.items.focus()
-    iid = state.items.next(iid)
-    if iid:
-        state.items.selection_set(iid)
-        state.selected_item = state.items.item(iid)["values"][0]
-        print(state.selected_item)
+    select_row(state.items.next(state.items.focus()))
 
 
 def sort_col(col, reverse):
@@ -199,9 +196,7 @@ def sort_key_size(item):
 def select_item(event):
     iid = state.items.identify_row(event.y)
     if iid:
-        state.items.selection_set(iid)
-        state.selected_item = state.items.item(iid)["values"][0]
-        print(state.selected_item)
+        select_row(iid)
         state.items.focus(iid)  # Give focus to iid
 
 
