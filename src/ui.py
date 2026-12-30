@@ -9,7 +9,6 @@ import os
 import constants
 
 from functools import partial
-from PIL import Image, ImageTk
 from ttkbootstrap.dialogs.dialogs import Messagebox
 from ttkbootstrap.dialogs.dialogs import Querybox
 from ttkbootstrap.tooltip import ToolTip
@@ -63,7 +62,7 @@ def refresh(query_names):
                     parent="",
                     index=i,
                     values=(state.file_names[i], file_date_modified[i], file_types[i], ""),
-                    image=state.folderIcon[0],
+                    image=state.icons["Folder-icon"],
                 )
             else:
                 state.items.insert(
@@ -75,7 +74,7 @@ def refresh(query_names):
                         file_types[i],
                         file_sizes[i],
                     ),
-                    image=state.fileIcon[0],
+                    image=state.icons["File-icon"],
                 )
         except Exception as e:
             print(e)
@@ -95,6 +94,12 @@ def refresh(query_names):
     )
     state.footer.pack(fill=tk.BOTH)
     # --Refresh Footer
+
+
+def load_icons():
+    folder = state.file_path + state.theme_mode + "/"
+    for name in constants.ICON_NAMES:
+        state.icons[name] = tk.PhotoImage(file=folder + name + ".png")
 
 
 def create_widgets(window):
@@ -125,56 +130,9 @@ def create_widgets(window):
     grip = ttk.Sizegrip(footer_frame, bootstyle=bootstyle)
     # --Footer Frame
 
-    # Setup icons
-    if (state.theme_mode == "light"):
-        state.folderIcon = [tk.PhotoImage(file=state.file_path + "light/Folder-icon.png"), "light/Folder-icon.png"]
-        state.fileIcon = [tk.PhotoImage(file=state.file_path + "light/File-icon.png"), "light/File-icon.png"]
-        state.backIcon = [tk.PhotoImage(file=state.file_path + "light/back.png"), "light/back.png"]
-        state.frontIcon = [tk.PhotoImage(file=state.file_path + "light/front.png"), "light/front.png"]
-        state.copyIcon = [tk.PhotoImage(file=state.file_path + "light/copy.png"), "light/copy.png"]
-        state.cpuIcon = [tk.PhotoImage(file=state.file_path + "light/cpu.png"), "light/cpu.png"]
-        state.deleteIcon = [tk.PhotoImage(file=state.file_path + "light/delete.png"), "light/delete.png"]
-        state.driveIcon = [tk.PhotoImage(file=state.file_path + "light/drive.png"), "light/drive.png"]
-        state.fontIcon = [tk.PhotoImage(file=state.file_path + "light/font.png"), "light/font.png"]
-        state.appIcon = [tk.PhotoImage(file=state.file_path + "light/app.png"), "light/app.png"]
-        state.infoIcon = [tk.PhotoImage(file=state.file_path + "light/info.png"), "light/info.png"]
-        state.memoryIcon = [tk.PhotoImage(file=state.file_path + "light/memory.png"), "light/memory.png"]
-        state.networkIcon = [tk.PhotoImage(file=state.file_path + "light/network.png"), "light/network.png"]
-        state.pasteIcon = [tk.PhotoImage(file=state.file_path + "light/paste.png"), "light/paste.png"]
-        state.pieIcon = [tk.PhotoImage(file=state.file_path + "light/pie.png"), "light/pie.png"]
-        state.processIcon = [tk.PhotoImage(file=state.file_path + "light/process.png"), "light/process.png"]
-        state.reloadIcon = [tk.PhotoImage(file=state.file_path + "light/reload.png"), "light/reload.png"]
-        state.renameIcon = [tk.PhotoImage(file=state.file_path + "light/rename.png"), "light/rename.png"]
-        state.scaleIcon = [tk.PhotoImage(file=state.file_path + "light/scale.png"), "light/scale.png"]
-        state.themesIcon = [tk.PhotoImage(file=state.file_path + "light/themes.png"), "light/themes.png"]
-        state.exitIcon = [tk.PhotoImage(file=state.file_path + "light/exit.png"), "light/exit.png"]
-    else:
-        state.folderIcon = [tk.PhotoImage(file=state.file_path + "dark/Folder-icon.png"), "dark/Folder-icon.png"]
-        state.fileIcon = [tk.PhotoImage(file=state.file_path + "dark/File-icon.png"), "dark/File-icon.png"]
-        state.backIcon = [tk.PhotoImage(file=state.file_path + "dark/back.png"), "dark/back.png"]
-        state.frontIcon = [tk.PhotoImage(file=state.file_path + "dark/front.png"), "dark/front.png"]
-        state.copyIcon = [tk.PhotoImage(file=state.file_path + "dark/copy.png"), "dark/copy.png"]
-        state.cpuIcon = [tk.PhotoImage(file=state.file_path + "dark/cpu.png"), "dark/cpu.png"]
-        state.deleteIcon = [tk.PhotoImage(file=state.file_path + "dark/delete.png"), "dark/delete.png"]
-        state.driveIcon = [tk.PhotoImage(file=state.file_path + "dark/drive.png"), "dark/drive.png"]
-        state.fontIcon = [tk.PhotoImage(file=state.file_path + "dark/font.png"), "dark/font.png"]
-        state.appIcon = [tk.PhotoImage(file=state.file_path + "dark/app.png"), "dark/app.png"]
-        state.infoIcon = [tk.PhotoImage(file=state.file_path + "dark/info.png"), "dark/info.png"]
-        state.memoryIcon = [tk.PhotoImage(file=state.file_path + "dark/memory.png"), "dark/memory.png"]
-        state.networkIcon = [tk.PhotoImage(file=state.file_path + "dark/network.png"), "dark/network.png"]
-        state.pasteIcon = [tk.PhotoImage(file=state.file_path + "dark/paste.png"), "dark/paste.png"]
-        state.pieIcon = [tk.PhotoImage(file=state.file_path + "dark/pie.png"), "dark/pie.png"]
-        state.processIcon = [tk.PhotoImage(file=state.file_path + "dark/process.png"), "dark/process.png"]
-        state.reloadIcon = [tk.PhotoImage(file=state.file_path + "dark/reload.png"), "dark/reload.png"]
-        state.renameIcon = [tk.PhotoImage(file=state.file_path + "dark/rename.png"), "dark/rename.png"]
-        state.scaleIcon = [tk.PhotoImage(file=state.file_path + "dark/scale.png"), "dark/scale.png"]
-        state.themesIcon = [tk.PhotoImage(file=state.file_path + "dark/themes.png"), "dark/themes.png"]
-        state.exitIcon = [tk.PhotoImage(file=state.file_path + "dark/exit.png"), "dark/exit.png"]
+    load_icons()
 
     # Header Frame
-    refreshIcon = tk.PhotoImage(file=state.file_path + state.reloadIcon[1])
-    backArrowIcon = tk.PhotoImage(file=state.file_path + state.backIcon[1])
-    frontArrowIcon = tk.PhotoImage(file=state.file_path + state.frontIcon[1])
     header_frame = ttk.Frame()
     state.cwd_label = ttk.Label(
         header_frame,
@@ -187,20 +145,20 @@ def create_widgets(window):
     search_entry.bind("<FocusOut>", partial(func.focus_out, search_entry, window))
     back_button = ttk.Button(
         header_frame,
-        image=backArrowIcon,
+        image=state.icons["back"],
         command=func.go_back,
         bootstyle=bootstyle,
     )
     forward_button = ttk.Button(
         header_frame,
-        image=frontArrowIcon,
+        image=state.icons["front"],
         command=func.go_forward,
         bootstyle=bootstyle,
     )
     refresh_button = ttk.Button(
         header_frame,
         command=partial(refresh, []),
-        image=refreshIcon,
+        image=state.icons["reload"],
         bootstyle=bootstyle,
     )
 
@@ -210,102 +168,47 @@ def create_widgets(window):
     ToolTip(refresh_button, text="Refresh", bootstyle=("default", "inverse"))
     # --Header Frame
 
-    # imgs
-    open_img = Image.open(state.file_path + state.appIcon[1])
-    open_photo = ImageTk.PhotoImage(open_img)
-
-    refresh_img = Image.open(state.file_path + state.reloadIcon[1])
-    refresh_photo = ImageTk.PhotoImage(refresh_img)
-
-    rename_img = Image.open(state.file_path + state.renameIcon[1])
-    rename_photo = ImageTk.PhotoImage(rename_img)
-
-    drive_img = Image.open(state.file_path + state.driveIcon[1])
-    drive_photo = ImageTk.PhotoImage(drive_img)
-
-    info_img = Image.open(state.file_path + state.infoIcon[1])
-    info_photo = ImageTk.PhotoImage(info_img)
-
-    pie_img = Image.open(state.file_path + state.pieIcon[1])
-    pie_photo = ImageTk.PhotoImage(pie_img)
-
-    cpu_img = Image.open(state.file_path + state.cpuIcon[1])
-    cpu_photo = ImageTk.PhotoImage(cpu_img)
-
-    memory_img = Image.open(state.file_path + state.memoryIcon[1])
-    memory_photo = ImageTk.PhotoImage(memory_img)
-
-    network_img = Image.open(state.file_path + state.networkIcon[1])
-    network_photo = ImageTk.PhotoImage(network_img)
-
-    process_img = Image.open(state.file_path + state.processIcon[1])
-    process_photo = ImageTk.PhotoImage(process_img)
-
-    file_img = Image.open(state.file_path + state.fileIcon[1])
-    file_photo = ImageTk.PhotoImage(file_img)
-
-    dir_img = Image.open(state.file_path + state.folderIcon[1])
-    dir_photo = ImageTk.PhotoImage(dir_img)
-
-    themes_img = Image.open(state.file_path + state.themesIcon[1])
-    themes_photo = ImageTk.PhotoImage(themes_img)
-
-    scale_img = Image.open(state.file_path + state.scaleIcon[1])
-    scale_photo = ImageTk.PhotoImage(scale_img)
-
-    font_img = Image.open(state.file_path + state.fontIcon[1])
-    font_photo = ImageTk.PhotoImage(font_img)
-
-    copy_img = Image.open(state.file_path + state.copyIcon[1])
-    copy_photo = ImageTk.PhotoImage(copy_img)
-
-    paste_img = Image.open(state.file_path + state.pasteIcon[1])
-    paste_photo = ImageTk.PhotoImage(paste_img)
-
-    delete_img = Image.open(state.file_path + state.deleteIcon[1])
-    delete_photo = ImageTk.PhotoImage(delete_img)
-
     # Right click menu
     m = ttk.Menu(window, tearoff=False, font=("TkDefaultFont", state.font_size))
     m.add_command(
         label="Open",
-        image=open_photo,
+        image=state.icons["app"],
         compound="left",
         command=func.on_double_click,
     )
     m.add_separator()
     m.add_command(
-        label="New file", image=file_photo, compound="left", command=new_file_popup
+        label="New file", image=state.icons["File-icon"], compound="left", command=new_file_popup
     )
     m.add_command(
-        label="New directory", image=dir_photo, compound="left", command=new_dir_popup
+        label="New directory", image=state.icons["Folder-icon"], compound="left", command=new_dir_popup
     )
     m.add_separator()
     m.add_command(
         label="Copy",
-        image=copy_photo,
+        image=state.icons["copy"],
         compound="left",
         command=func.copy,
     )
     m.add_command(
-        label="Paste", image=paste_photo, compound="left", command=func.paste
+        label="Paste", image=state.icons["paste"], compound="left", command=func.paste
     )
     m.add_command(
         label="Delete",
-        image=delete_photo,
+        image=state.icons["delete"],
         compound="left",
         command=del_file_popup,
     )
     m.add_command(
         label="Rename",
-        image=rename_photo,
+        image=state.icons["rename"],
         compound="left",
         command=rename_popup,
     )
     m.add_separator()
     m.add_command(
         label="Refresh",
-        image=refresh_photo,
+        image=state.icons["reload"],
         compound="left",
         command=partial(refresh, []),
     )
@@ -364,45 +267,45 @@ def create_widgets(window):
     file_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     file_menu.add_command(
         label="Open",
-        image=open_photo,
+        image=state.icons["app"],
         compound="left",
         command=func.on_double_click,
     )
     file_menu.add_command(
         label="New file",
-        image=file_photo,
+        image=state.icons["File-icon"],
         compound="left",
         command=new_file_popup,
     )
     file_menu.add_command(
-        label="New directory", image=dir_photo, compound="left", command=new_dir_popup
+        label="New directory", image=state.icons["Folder-icon"], compound="left", command=new_dir_popup
     )
     file_menu.add_separator()
     file_menu.add_command(
         label="Copy Selected",
-        image=copy_photo,
+        image=state.icons["copy"],
         compound="left",
         command=func.copy,
     )
     file_menu.add_command(
-        label="Paste Selected", image=paste_photo, compound="left", command=func.paste
+        label="Paste Selected", image=state.icons["paste"], compound="left", command=func.paste
     )
     file_menu.add_command(
         label="Delete selected",
-        image=delete_photo,
+        image=state.icons["delete"],
         compound="left",
         command=del_file_popup,
     )
     file_menu.add_command(
         label="Rename selected",
-        image=rename_photo,
+        image=state.icons["rename"],
         compound="left",
         command=rename_popup,
     )
     file_menu.add_separator()
     file_menu.add_command(
         label="Exit", 
-        image=state.exitIcon[0],
+        image=state.icons["exit"],
         compound="left",
         command=window.destroy)
 
@@ -410,7 +313,7 @@ def create_widgets(window):
     for drive in state.available_drives:
         drives_menu.add_command(
             label=drive,
-            image=drive_photo,
+            image=state.icons["drive"],
             compound="left",
             command=partial(func.cd_drive, drive, []),
         )
@@ -418,22 +321,22 @@ def create_widgets(window):
     system_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     system_menu.add_command(
         label="Drives",
-        image=pie_photo,
+        image=state.icons["pie"],
         compound="left",
         command=partial(drive_stats, window),
     )
     system_menu.add_command(
-        label="CPU", image=cpu_photo, compound="left", command=cpu_stats
+        label="CPU", image=state.icons["cpu"], compound="left", command=cpu_stats
     )
     system_menu.add_command(
-        label="Memory", image=memory_photo, compound="left", command=memory_stats
+        label="Memory", image=state.icons["memory"], compound="left", command=memory_stats
     )
     system_menu.add_command(
-        label="Network", image=network_photo, compound="left", command=network_stats
+        label="Network", image=state.icons["network"], compound="left", command=network_stats
     )
     system_menu.add_command(
         label="Processes",
-        image=process_photo,
+        image=state.icons["process"],
         compound="left",
         command=partial(processes_win, window),
     )
@@ -472,23 +375,23 @@ def create_widgets(window):
 
     preferences_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     preferences_menu.add_cascade(
-        label="Themes", image=themes_photo, compound="left", menu=sub_themes
+        label="Themes", image=state.icons["themes"], compound="left", menu=sub_themes
     )
     preferences_menu.add_cascade(
-        label="Scale", image=scale_photo, compound="left", menu=sub_scale
+        label="Scale", image=state.icons["scale"], compound="left", menu=sub_scale
     )
     preferences_menu.add_cascade(
-        label="Font size", image=font_photo, compound="left", menu=sub_font_size
+        label="Font size", image=state.icons["font"], compound="left", menu=sub_font_size
     )
 
     help_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     help_menu.add_command(
-        label="Keybinds", image=info_photo, compound="left", command=keybinds
+        label="Keybinds", image=state.icons["info"], compound="left", command=keybinds
     )
 
     about_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
     about_menu.add_command(
-        label="About FilePilot", command=about_popup, image=info_photo, compound="left"
+        label="About FilePilot", command=about_popup, image=state.icons["info"], compound="left"
     )
 
     bar.add_cascade(label="File", menu=file_menu, underline=0)
@@ -516,29 +419,6 @@ def create_widgets(window):
         "<Return>",
         partial(func.search, search_entry),
     )  # on enter press, run search1
-
-    # img references
-    state.photo_ref.append(backArrowIcon)
-    state.photo_ref.append(frontArrowIcon)
-    state.photo_ref.append(refreshIcon)
-    state.photo_ref.append(open_photo)
-    state.photo_ref.append(refresh_photo)
-    state.photo_ref.append(rename_photo)
-    state.photo_ref.append(drive_photo)
-    state.photo_ref.append(info_photo)
-    state.photo_ref.append(pie_photo)
-    state.photo_ref.append(cpu_photo)
-    state.photo_ref.append(memory_photo)
-    state.photo_ref.append(network_photo)
-    state.photo_ref.append(process_photo)
-    state.photo_ref.append(file_photo)
-    state.photo_ref.append(dir_photo)
-    state.photo_ref.append(themes_photo)
-    state.photo_ref.append(scale_photo)
-    state.photo_ref.append(font_photo)
-    state.photo_ref.append(copy_photo)
-    state.photo_ref.append(paste_photo)
-    state.photo_ref.append(delete_photo)
 
     # wrappers for keybinds
     window.bind("<F5>", wrap_refresh)
@@ -675,7 +555,7 @@ def del_file_popup():
 def drive_stats(window):
     top = ttk.Toplevel(window)
     top.resizable(False, False)
-    top.iconphoto(False, tk.PhotoImage(file=state.file_path + state.infoIcon[1]))
+    top.iconphoto(False, state.icons["info"])
     top.title("Drives")
 
     meters = []
@@ -772,7 +652,7 @@ def processes_win(window):
     top = ttk.Toplevel(window)
     top.geometry("1024x600")
     top.resizable(True, True)
-    top.iconphoto(False, tk.PhotoImage(file=state.file_path + state.processIcon[1]))
+    top.iconphoto(False, state.icons["process"])
     top.title("Processes")
     scroll = ttk.Scrollbar(top, orient="vertical")
 

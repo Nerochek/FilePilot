@@ -7,33 +7,10 @@ selected_item = ""  # focused item on Treeview
 src = ""  # temp path for copying
 theme = ""  # current theme
 theme_mode = "" # light or dark
-photo_ref = []  # keeps references of photos
+icons = {}  # icon name -> loaded image
 curr_drive = ""
 available_drives = []
 font_size = "10"  # default is 10
 items: ttk.Treeview  # holds treeview items
 cwd_label: ttk.Label
 footer: ttk.Label
-
-# file icons
-folderIcon: list
-fileIcon: list
-backIcon: list
-frontIcon: list
-copyIcon: list
-cpuIcon: list
-deleteIcon: list
-driveIcon: list
-fontIcon: list
-appIcon: list
-infoIcon: list
-memoryIcon: list
-networkIcon: list
-pasteIcon: list
-pieIcon: list
-processIcon: list
-reloadIcon: list
-renameIcon: list
-scaleIcon: list
-themesIcon: list
-exitIcon: list

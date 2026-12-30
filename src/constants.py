@@ -24,3 +24,11 @@ MINTY = "minty"
 MORPH = "morph"
 YETI = "yeti"
 LIGHT_THEMES = (LITERA, MINTY, MORPH, YETI)
+
+
+# Icon files (without .png) in icons/light and icons/dark
+ICON_NAMES = (
+    "File-icon", "Folder-icon", "app", "back", "copy", "cpu", "delete",
+    "drive", "exit", "font", "front", "info", "memory", "network", "paste",
+    "pie", "process", "reload", "rename", "scale", "themes",
+)
