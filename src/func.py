@@ -133,27 +133,31 @@ def copy():
 
 def paste():
     dest = os.getcwd() + "/"
-    if not os.path.isdir(state.src) and state.src != "": # if is file
-        try:
-            t1 = threading.Thread(
-                target=shutil.copy2, args=(state.src, dest)
-            )  # use threads so gui does not hang on large file copy
-            t1.start()
-            callbacks["paste_popup"](t1)
-        except OSError as e:
-            print(e)
-    elif os.path.isdir(state.src) and state.src != "": # if is directory
-        try:
-            new_dest_dir = os.path.join(dest, os.path.basename(state.src))
-            os.makedirs(new_dest_dir)
-            t1 = threading.Thread(  # use threads so gui does not hang on large directory copy
-                target=shutil.copytree,
-                args=(state.src, new_dest_dir, False, None, shutil.copy2, False, True),
-            )
-            t1.start()
-            callbacks["paste_popup"](t1)
-        except OSError as e:
-            print(e)
+    if state.src == "":  # nothing was copied
+        return
+    try:
+        if os.path.isdir(state.src):
+            thread = create_directory_copy(dest)
+        else:
+            thread = create_file_copy(dest)
+        thread.start()  # use threads so gui does not hang on large copy
+        callbacks["paste_popup"](thread)
+    except OSError as e:
+        print(e)
+
+
+def create_file_copy(dest):
+    return threading.Thread(target=shutil.copy2, args=(state.src, dest))
+
+
+def create_directory_copy(dest):
+    new_dest_dir = os.path.join(dest, os.path.basename(state.src))
+    os.makedirs(new_dest_dir)
+    return threading.Thread(
+        target=shutil.copytree,
+        args=(state.src, new_dest_dir),
+        kwargs={"dirs_exist_ok": True},
+    )
 
 
 def select_row(iid):

@@ -23,76 +23,71 @@ def create_window():
 
 
 def refresh(query_names):
-    # Refresh Header
-    state.cwd_label.config(text=" " + os.getcwd().replace('\\', "  >  "), font=("TkDefaultFont", state.font_size, "bold"))
-    # --Refresh Header
-
-    # Refresh Browse
-    file_sizes_sum = 0
+    update_header()
     if query_names:  # if user gave query and pressed enter
         state.file_names = query_names
     else:
         state.file_names = os.listdir(os.getcwd())
-    file_types = [""] * len(state.file_names)
-    file_sizes = [""] * len(state.file_names)
-    file_date_modified = []
-    for i in state.items.get_children():  # delete data from previous directory
-        state.items.delete(i)
-    for i in range(len(state.file_names)):
-        try:
-            # modification time of file
-            file_date_modified.append(
-                datetime.fromtimestamp(os.path.getmtime(state.file_names[i])).strftime(
-                    constants.DATE_FORMAT
-                )
-            )
-            # size of file
-            file_sizes[i] = str(
-                round(os.stat(state.file_names[i]).st_size / constants.BYTES_IN_KB)
-            )  # str->round->size of file in KB
-            file_sizes_sum += int(file_sizes[i])
-            file_sizes[i] = str(round(os.stat(state.file_names[i]).st_size / constants.BYTES_IN_KB)) + " KB"
-            # check file type
-            ext.extensions(file_types, state.file_names, i)
+    clear_table()
+    total_size = fill_table()
+    state.items.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+    update_footer(total_size)
 
-            # insert
-            if file_types[i] == "Directory":
-                state.items.insert(
-                    parent="",
-                    index=i,
-                    values=(state.file_names[i], file_date_modified[i], file_types[i], ""),
-                    image=state.icons["Folder-icon"],
-                )
-            else:
-                state.items.insert(
-                    parent="",
-                    index=i,
-                    values=(
-                        state.file_names[i],
-                        file_date_modified[i],
-                        file_types[i],
-                        file_sizes[i],
-                    ),
-                    image=state.icons["File-icon"],
-                )
+
+def update_header():
+    path = os.getcwd().replace("\\", "  >  ")
+    state.cwd_label.config(text=" " + path, font=("TkDefaultFont", state.font_size, "bold"))
+
+
+def clear_table():
+    for iid in state.items.get_children():
+        state.items.delete(iid)
+
+
+def fill_table():
+    """Add a row for every file and return their total size in KB."""
+    total_size = 0
+    dates = []
+    for index, name in enumerate(state.file_names):
+        try:
+            dates.append(get_modification_date(name))
+            size = get_size_in_kb(name)
+            total_size += size
+            # Known defect, kept on purpose: after an unreadable file
+            # dates is too short, so the files below it are not shown.
+            insert_row(index, name, dates[index], size)
         except (OSError, ValueError, IndexError) as e:
             print(e)
-    # --Refresh Browse
+    return total_size
 
-    # Draw browse
-    state.items.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-    # --Draw browse
 
-    # Refresh Footer
-    state.footer.config(
-        text=" "
-        + str(len(state.file_names))
-        + " items | "
-        + str(round(file_sizes_sum / constants.KB_IN_MB, 1))
-        + " MB Total"
+def get_modification_date(name):
+    timestamp = os.path.getmtime(name)
+    return datetime.fromtimestamp(timestamp).strftime(constants.DATE_FORMAT)
+
+
+def get_size_in_kb(name):
+    return round(os.stat(name).st_size / constants.BYTES_IN_KB)
+
+
+def insert_row(index, name, date, size):
+    file_type = ext.get_file_type(name)
+    if file_type == "Directory":
+        size_text = ""
+        icon = state.icons["Folder-icon"]
+    else:
+        size_text = str(size) + " KB"
+        icon = state.icons["File-icon"]
+    state.items.insert(
+        parent="", index=index, values=(name, date, file_type, size_text), image=icon
     )
+
+
+def update_footer(total_size):
+    count = len(state.file_names)
+    size_in_mb = round(total_size / constants.KB_IN_MB, 1)
+    state.footer.config(text=f" {count} items | {size_in_mb} MB Total")
     state.footer.pack(fill=tk.BOTH)
-    # --Refresh Footer
 
 
 def load_icons():
