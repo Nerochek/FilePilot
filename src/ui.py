@@ -75,7 +75,7 @@ def refresh(query_names):
                     ),
                     image=state.icons["File-icon"],
                 )
-        except Exception as e:
+        except (OSError, ValueError, IndexError) as e:
             print(e)
     # --Refresh Browse
 
@@ -538,7 +538,7 @@ def new_file_popup():
             f = open(os.getcwd() + "/" + name, "x")
             f.close()
             refresh([])
-        except Exception as e:
+        except OSError as e:
             print(e)
 
 
@@ -550,7 +550,7 @@ def new_dir_popup():
         try:
             os.mkdir(os.getcwd() + "/" + name)
             refresh([])
-        except Exception as e:
+        except OSError as e:
             print(e)
 
 
@@ -563,7 +563,7 @@ def rename_popup():
                 name = ""
             os.rename(old, name)
             refresh([])
-        except Exception as e:
+        except (OSError, TypeError) as e:
             print(e)
     else:
         Messagebox.show_info(

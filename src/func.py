@@ -63,7 +63,7 @@ def go_forward():
     try:
         os.chdir(state.last_directory)
         ui.refresh([])
-    except Exception as e:
+    except OSError as e:
         print(e)
 
 
@@ -86,7 +86,7 @@ def on_double_click(event=None):
             elif platform == "linux":
                 subprocess.Popen(["xdg-open", new_path])
         ui.refresh([])
-    except Exception as e:
+    except OSError as e:
         print(e)
         new_path = new_path.replace(temp_name, "")
         os.chdir("../")
@@ -133,7 +133,7 @@ def paste():
             )  # use threads so gui does not hang on large file copy
             t1.start()
             ui.paste_popup(t1)
-        except Exception as e:
+        except OSError as e:
             print(e)
     elif os.path.isdir(state.src) and state.src != "": # if is directory
         try:
@@ -145,7 +145,7 @@ def paste():
             )
             t1.start()
             ui.paste_popup(t1)
-        except Exception as e:
+        except OSError as e:
             print(e)
 
 
