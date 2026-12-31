@@ -23,15 +23,14 @@ A simple file manager made in Python and Tkinter.
 
 ## Requirements
 
-- Python 3.8+
-- ttkbootsrap (version used 1.10.1)
-- psutil (version used 5.9.5)
+- Python 3.10+
+- ttkbootsrap (version used 1.20.4)
+- psutil (version used 7.2.2.)
 
 ## How to run
 
-1. ```pip install ttkbootstrap```
-2. ```pip install psutil```
-3. Execute ```main.py```
+1. pip install -r requirements.txt
+2. Execute ```main.py```
 
 >*Tested on Windows 11.*
 
