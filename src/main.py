@@ -1,6 +1,6 @@
 import os
 import func
-import state
+from state import state
 import ui
 
 # TODO:

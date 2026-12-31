@@ -1,7 +1,7 @@
 import ttkbootstrap as ttk
 import tkinter as tk
 from datetime import datetime
-import state
+from state import state
 import psutil
 import func
 import ext

@@ -1,6 +1,6 @@
 import os
 import shutil
-import state
+from state import state
 import threading
 import subprocess
 import string
