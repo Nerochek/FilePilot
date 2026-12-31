@@ -101,16 +101,7 @@ def load_icons():
         state.icons[name] = tk.PhotoImage(file=folder + name + ".png")
 
 
-def create_widgets(window):
-    s = ttk.Style()
-
-    # Color selection for theme
-    if (state.theme_mode == "dark"):
-        bootstyle = "dark"
-    else:
-        bootstyle = "light"
-
-    # Browse Frame
+def create_browser(window):
     browse_frame = ttk.Frame(window)
     scroll = ttk.Scrollbar(browse_frame, orient="vertical")
     state.items = ttk.Treeview(
@@ -121,17 +112,19 @@ def create_widgets(window):
         style="Custom.Treeview",
     )
     scroll.config(command=state.items.yview)  # scroll with mouse drag
-    # --Browse Frame
+    scroll.pack(side=tk.RIGHT, fill=tk.BOTH)
+    return browse_frame
 
-    # Footer Frame
+
+def create_footer(window):
     footer_frame = ttk.Frame(window)
     state.footer = ttk.Label(footer_frame)
-    grip = ttk.Sizegrip(footer_frame, bootstyle=bootstyle)
-    # --Footer Frame
+    grip = ttk.Sizegrip(footer_frame, bootstyle=state.theme_mode)
+    grip.pack(side=tk.RIGHT, fill=tk.BOTH, padx=2, pady=2)
+    return footer_frame
 
-    load_icons()
 
-    # Header Frame
+def create_header(window):
     header_frame = ttk.Frame()
     state.cwd_label = ttk.Label(
         header_frame,
@@ -146,80 +139,100 @@ def create_widgets(window):
         header_frame,
         image=state.icons["back"],
         command=func.go_back,
-        bootstyle=bootstyle,
+        bootstyle=state.theme_mode,
     )
     forward_button = ttk.Button(
         header_frame,
         image=state.icons["front"],
         command=func.go_forward,
-        bootstyle=bootstyle,
+        bootstyle=state.theme_mode,
     )
     refresh_button = ttk.Button(
         header_frame,
         command=partial(refresh, []),
         image=state.icons["reload"],
-        bootstyle=bootstyle,
+        bootstyle=state.theme_mode,
     )
 
     # tooltips for buttons
     ToolTip(back_button, text="Back", bootstyle=("default", "inverse"))
     ToolTip(forward_button, text="Forward", bootstyle=("default", "inverse"))
     ToolTip(refresh_button, text="Refresh", bootstyle=("default", "inverse"))
-    # --Header Frame
 
-    # Right click menu
-    m = ttk.Menu(window, tearoff=False, font=("TkDefaultFont", state.font_size))
-    m.add_command(
+    back_button.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
+    forward_button.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
+    state.cwd_label.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH, expand=True)
+    refresh_button.pack(side=tk.LEFT, padx=1, pady=10, fill=tk.BOTH)
+    search_entry.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
+
+    search_entry.bind(
+        "<Return>",
+        partial(func.search, search_entry),
+    )  # on enter press, run search
+    return header_frame
+
+
+def create_menu(parent):
+    return ttk.Menu(parent, tearoff=False, font=("TkDefaultFont", state.font_size))
+
+
+def create_context_menu(window):
+    menu = create_menu(window)
+    menu.add_command(
         label="Open",
         image=state.icons["app"],
         compound="left",
         command=func.on_double_click,
     )
-    m.add_separator()
-    m.add_command(
+    menu.add_separator()
+    menu.add_command(
         label="New file", image=state.icons["File-icon"], compound="left", command=new_file_popup
     )
-    m.add_command(
+    menu.add_command(
         label="New directory", image=state.icons["Folder-icon"], compound="left", command=new_dir_popup
     )
-    m.add_separator()
-    m.add_command(
+    menu.add_separator()
+    menu.add_command(
         label="Copy",
         image=state.icons["copy"],
         compound="left",
         command=func.copy,
     )
-    m.add_command(
+    menu.add_command(
         label="Paste", image=state.icons["paste"], compound="left", command=func.paste
     )
-    m.add_command(
+    menu.add_command(
         label="Delete",
         image=state.icons["delete"],
         compound="left",
         command=del_file_popup,
     )
-    m.add_command(
+    menu.add_command(
         label="Rename",
         image=state.icons["rename"],
         compound="left",
         command=rename_popup,
     )
-    m.add_separator()
-    m.add_command(
+    menu.add_separator()
+    menu.add_command(
         label="Refresh",
         image=state.icons["reload"],
         compound="left",
         command=partial(refresh, []),
     )
-    # --Right click menu
+    return menu
 
-    s.configure(".", font=("TkDefaultFont", state.font_size))  # set font size
-    s.configure("Treeview", rowheight=constants.DEFAULT_ROW_HEIGHT)  # customize treeview
-    s.configure(
+
+def configure_styles(style):
+    style.configure(".", font=("TkDefaultFont", state.font_size))  # set font size
+    style.configure("Treeview", rowheight=constants.DEFAULT_ROW_HEIGHT)  # customize treeview
+    style.configure(
         "Treeview.Heading", font=("TkDefaultFont", str(int(state.font_size) + 1), "bold")
     )
-    s.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])  # remove borders
+    style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])  # remove borders
 
+
+def configure_table(context_menu):
     state.items.column("#0", width=40, stretch=tk.NO)
     state.items.column("Name", anchor=tk.W, width=150, minwidth=120)
     state.items.column("Date modified", anchor=tk.CENTER, width=200, minwidth=120)
@@ -254,144 +267,183 @@ def create_widgets(window):
         func.on_double_click,
     )  # command on double click
     state.items.bind("<ButtonRelease-1>", func.select_item)
-    state.items.bind("<Button-3>", partial(func.on_right_click, m))  # command on right click
+    state.items.bind("<Button-3>", partial(func.on_right_click, context_menu))  # command on right click
     state.items.bind("<Up>", func.up_key)  # bind up arrow key
     state.items.bind("<Down>", func.down_key)  # bind down arrow key
-    # --Browse Frame
 
-    # Menu bar
-    bar = ttk.Menu(window, font=("TkDefaultFont", state.font_size))
-    window.config(menu=bar)
 
-    file_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    file_menu.add_command(
+def create_file_menu(bar, window):
+    menu = create_menu(bar)
+    menu.add_command(
         label="Open",
         image=state.icons["app"],
         compound="left",
         command=func.on_double_click,
     )
-    file_menu.add_command(
+    menu.add_command(
         label="New file",
         image=state.icons["File-icon"],
         compound="left",
         command=new_file_popup,
     )
-    file_menu.add_command(
+    menu.add_command(
         label="New directory", image=state.icons["Folder-icon"], compound="left", command=new_dir_popup
     )
-    file_menu.add_separator()
-    file_menu.add_command(
+    menu.add_separator()
+    menu.add_command(
         label="Copy Selected",
         image=state.icons["copy"],
         compound="left",
         command=func.copy,
     )
-    file_menu.add_command(
+    menu.add_command(
         label="Paste Selected", image=state.icons["paste"], compound="left", command=func.paste
     )
-    file_menu.add_command(
+    menu.add_command(
         label="Delete selected",
         image=state.icons["delete"],
         compound="left",
         command=del_file_popup,
     )
-    file_menu.add_command(
+    menu.add_command(
         label="Rename selected",
         image=state.icons["rename"],
         compound="left",
         command=rename_popup,
     )
-    file_menu.add_separator()
-    file_menu.add_command(
-        label="Exit", 
+    menu.add_separator()
+    menu.add_command(
+        label="Exit",
         image=state.icons["exit"],
         compound="left",
-        command=window.destroy)
+        command=window.destroy,
+    )
+    return menu
 
-    drives_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
+
+def create_drives_menu(bar):
+    menu = create_menu(bar)
     for drive in state.available_drives:
-        drives_menu.add_command(
+        menu.add_command(
             label=drive,
             image=state.icons["drive"],
             compound="left",
             command=partial(func.cd_drive, drive, []),
         )
+    return menu
 
-    system_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    system_menu.add_command(
+
+def create_system_menu(bar, window):
+    menu = create_menu(bar)
+    menu.add_command(
         label="Drives",
         image=state.icons["pie"],
         compound="left",
         command=partial(drive_stats, window),
     )
-    system_menu.add_command(
+    menu.add_command(
         label="CPU", image=state.icons["cpu"], compound="left", command=cpu_stats
     )
-    system_menu.add_command(
+    menu.add_command(
         label="Memory", image=state.icons["memory"], compound="left", command=memory_stats
     )
-    system_menu.add_command(
+    menu.add_command(
         label="Network", image=state.icons["network"], compound="left", command=network_stats
     )
-    system_menu.add_command(
+    menu.add_command(
         label="Processes",
         image=state.icons["process"],
         compound="left",
         command=partial(processes_win, window),
     )
+    return menu
 
-    sub_themes = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    sub_themes.add_command(label="Darkly", command=partial(func.write_theme, constants.DARKLY))
-    sub_themes.add_command(label="Solar Dark", command=partial(func.write_theme, constants.SOLAR))
-    sub_themes.add_command(
+
+def create_themes_menu(bar):
+    menu = create_menu(bar)
+    menu.add_command(label="Darkly", command=partial(func.write_theme, constants.DARKLY))
+    menu.add_command(label="Solar Dark", command=partial(func.write_theme, constants.SOLAR))
+    menu.add_command(
         label="Superhero Dark", command=partial(func.write_theme, constants.SUPERHERO)
     )
-    sub_themes.add_command(label="Cyborg Dark", command=partial(func.write_theme, constants.CYBORG))
-    sub_themes.add_command(label="Vapor Dark", command=partial(func.write_theme, constants.VAPOR))
-    sub_themes.add_separator()
-    sub_themes.add_command(label="Litera Light", command=partial(func.write_theme, constants.LITERA))
-    sub_themes.add_command(label="Minty Light", command=partial(func.write_theme, constants.MINTY))
-    sub_themes.add_command(label="Morph Light", command=partial(func.write_theme, constants.MORPH))
-    sub_themes.add_command(label="Yeti Light", command=partial(func.write_theme, constants.YETI))
+    menu.add_command(label="Cyborg Dark", command=partial(func.write_theme, constants.CYBORG))
+    menu.add_command(label="Vapor Dark", command=partial(func.write_theme, constants.VAPOR))
+    menu.add_separator()
+    menu.add_command(label="Litera Light", command=partial(func.write_theme, constants.LITERA))
+    menu.add_command(label="Minty Light", command=partial(func.write_theme, constants.MINTY))
+    menu.add_command(label="Morph Light", command=partial(func.write_theme, constants.MORPH))
+    menu.add_command(label="Yeti Light", command=partial(func.write_theme, constants.YETI))
+    return menu
 
-    sub_font_size = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    sub_font_size.add_command(label="14", command=partial(change_font_popup, 14))
-    sub_font_size.add_command(label="12", command=partial(change_font_popup, 12))
-    sub_font_size.add_command(label="11", command=partial(change_font_popup, 11))
-    sub_font_size.add_command(
+
+def create_font_menu(bar):
+    menu = create_menu(bar)
+    menu.add_command(label="14", command=partial(change_font_popup, 14))
+    menu.add_command(label="12", command=partial(change_font_popup, 12))
+    menu.add_command(label="11", command=partial(change_font_popup, 11))
+    menu.add_command(
         label="10 - default", command=partial(change_font_popup, 10)
     )
-    sub_font_size.add_command(label="9", command=partial(change_font_popup, 9))
-    sub_font_size.add_command(label="8", command=partial(change_font_popup, 8))
-    sub_font_size.add_command(label="7", command=partial(change_font_popup, 7))
+    menu.add_command(label="9", command=partial(change_font_popup, 9))
+    menu.add_command(label="8", command=partial(change_font_popup, 8))
+    menu.add_command(label="7", command=partial(change_font_popup, 7))
+    return menu
 
-    sub_scale = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    sub_scale.add_command(label="150%", command=partial(func.change_scale, 1.5, s))
-    sub_scale.add_command(label="125%", command=partial(func.change_scale, 1.25, s))
-    sub_scale.add_command(label="100%", command=partial(func.change_scale, 1.0, s))
-    sub_scale.add_command(label="75%", command=partial(func.change_scale, 0.75, s))
-    sub_scale.add_command(label="50%", command=partial(func.change_scale, 0.5, s))
 
-    preferences_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    preferences_menu.add_cascade(
-        label="Themes", image=state.icons["themes"], compound="left", menu=sub_themes
-    )
-    preferences_menu.add_cascade(
-        label="Scale", image=state.icons["scale"], compound="left", menu=sub_scale
-    )
-    preferences_menu.add_cascade(
-        label="Font size", image=state.icons["font"], compound="left", menu=sub_font_size
-    )
+def create_scale_menu(bar, style):
+    menu = create_menu(bar)
+    menu.add_command(label="150%", command=partial(func.change_scale, 1.5, style))
+    menu.add_command(label="125%", command=partial(func.change_scale, 1.25, style))
+    menu.add_command(label="100%", command=partial(func.change_scale, 1.0, style))
+    menu.add_command(label="75%", command=partial(func.change_scale, 0.75, style))
+    menu.add_command(label="50%", command=partial(func.change_scale, 0.5, style))
+    return menu
 
-    help_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    help_menu.add_command(
+
+def create_preferences_menu(bar, style):
+    themes_menu = create_themes_menu(bar)
+    font_menu = create_font_menu(bar)
+    scale_menu = create_scale_menu(bar, style)
+
+    menu = create_menu(bar)
+    menu.add_cascade(
+        label="Themes", image=state.icons["themes"], compound="left", menu=themes_menu
+    )
+    menu.add_cascade(
+        label="Scale", image=state.icons["scale"], compound="left", menu=scale_menu
+    )
+    menu.add_cascade(
+        label="Font size", image=state.icons["font"], compound="left", menu=font_menu
+    )
+    return menu
+
+
+def create_help_menu(bar):
+    menu = create_menu(bar)
+    menu.add_command(
         label="Keybinds", image=state.icons["info"], compound="left", command=keybinds
     )
+    return menu
 
-    about_menu = ttk.Menu(bar, tearoff=False, font=("TkDefaultFont", state.font_size))
-    about_menu.add_command(
+
+def create_about_menu(bar):
+    menu = create_menu(bar)
+    menu.add_command(
         label="About FilePilot", command=about_popup, image=state.icons["info"], compound="left"
     )
+    return menu
+
+
+def create_menu_bar(window, style):
+    bar = ttk.Menu(window, font=("TkDefaultFont", state.font_size))
+    window.config(menu=bar)
+
+    file_menu = create_file_menu(bar, window)
+    drives_menu = create_drives_menu(bar)
+    system_menu = create_system_menu(bar, window)
+    preferences_menu = create_preferences_menu(bar, style)
+    help_menu = create_help_menu(bar)
+    about_menu = create_about_menu(bar)
 
     bar.add_cascade(label="File", menu=file_menu, underline=0)
     bar.add_cascade(label="Drives", menu=drives_menu, underline=0)
@@ -399,32 +451,33 @@ def create_widgets(window):
     bar.add_cascade(label="Preferences", menu=preferences_menu, underline=0)
     bar.add_cascade(label="Help", menu=help_menu, underline=0)
     bar.add_cascade(label="About", menu=about_menu, underline=0)
-    # --Menu bar
 
-    # packs
-    scroll.pack(side=tk.RIGHT, fill=tk.BOTH)
-    back_button.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
-    forward_button.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
-    state.cwd_label.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH, expand=True)
-    refresh_button.pack(side=tk.LEFT, padx=1, pady=10, fill=tk.BOTH)
-    search_entry.pack(side=tk.LEFT, padx=5, pady=10, fill=tk.BOTH)
-    grip.pack(side=tk.RIGHT, fill=tk.BOTH, padx=2, pady=2)
 
-    header_frame.pack(fill=tk.X)
-    browse_frame.pack(fill=tk.BOTH, expand=True)
-    footer_frame.pack(side=tk.BOTTOM, fill=tk.BOTH)
-
-    search_entry.bind(
-        "<Return>",
-        partial(func.search, search_entry),
-    )  # on enter press, run search1
-
-    # wrappers for keybinds
+def bind_keys(window):
     window.bind("<F5>", wrap_refresh)
     window.bind("<Delete>", wrap_del)
     window.bind("<Control-c>", wrap_copy)
     window.bind("<Control-v>", wrap_paste)
     window.bind("<Control-Shift-N>", wrap_new_dir)
+
+
+def create_widgets(window):
+    style = ttk.Style()
+    load_icons()
+
+    browse_frame = create_browser(window)
+    footer_frame = create_footer(window)
+    header_frame = create_header(window)
+    context_menu = create_context_menu(window)
+    configure_styles(style)  # must follow create_header: affects search field width
+    configure_table(context_menu)
+    create_menu_bar(window, style)
+
+    header_frame.pack(fill=tk.X)
+    browse_frame.pack(fill=tk.BOTH, expand=True)
+    footer_frame.pack(side=tk.BOTTOM, fill=tk.BOTH)
+
+    bind_keys(window)
 
 
 # func wrappers
