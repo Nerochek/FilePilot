@@ -31,7 +31,7 @@ def test_search_ignores_case(workdir, monkeypatch):
     for name in ("Report.txt", "my_report.doc", "photo.png"):
         (workdir / name).touch()
     shown = []
-    monkeypatch.setattr(func.ui, "refresh", shown.extend)
+    monkeypatch.setitem(func.callbacks, "refresh", shown.extend)
 
     func.search(FakeEntry("REPORT"), None)
 
@@ -68,7 +68,7 @@ def copy_and_paste(workdir, monkeypatch):
     monkeypatch.setattr(func.state, "src", "")
     monkeypatch.setattr(func.state, "items", FakeItems(), raising=False)
     # вместо окна «идёт копирование» просто ждём завершения потока
-    monkeypatch.setattr(func.ui, "paste_popup", lambda thread: thread.join())
+    monkeypatch.setitem(func.callbacks, "paste_popup", lambda thread: thread.join())
 
     def run(name):
         monkeypatch.setattr(func.state, "selected_item", name)

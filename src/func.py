@@ -9,7 +9,14 @@ from datetime import datetime
 
 from functools import partial
 from sys import platform
-import ui
+
+callbacks = {}  # window functions, filled in by connect_ui
+
+
+def connect_ui(refresh, paste_popup, warning_popup):
+    callbacks["refresh"] = refresh
+    callbacks["paste_popup"] = paste_popup
+    callbacks["warning_popup"] = warning_popup
 
 
 def check_platform():
@@ -56,13 +63,13 @@ def focus_out(search_entry, window, event):
 def go_back():
     state.last_directory = os.getcwd()
     os.chdir("../")
-    ui.refresh([])
+    callbacks["refresh"]([])
 
 
 def go_forward():
     try:
         os.chdir(state.last_directory)
-        ui.refresh([])
+        callbacks["refresh"]([])
     except OSError as e:
         print(e)
 
@@ -85,7 +92,7 @@ def on_double_click(event=None):
                 os.startfile(new_path)
             elif platform == "linux":
                 subprocess.Popen(["xdg-open", new_path])
-        ui.refresh([])
+        callbacks["refresh"]([])
     except OSError as e:
         print(e)
         new_path = new_path.replace(temp_name, "")
@@ -109,7 +116,7 @@ def search(search_entry, event):
     for name in file_names:
         if name.lower().find(query) != -1:  # if query in name
             query_names.append(name)
-    ui.refresh(query_names)
+    callbacks["refresh"](query_names)
 
 
 def del_file():
@@ -132,7 +139,7 @@ def paste():
                 target=shutil.copy2, args=(state.src, dest)
             )  # use threads so gui does not hang on large file copy
             t1.start()
-            ui.paste_popup(t1)
+            callbacks["paste_popup"](t1)
         except OSError as e:
             print(e)
     elif os.path.isdir(state.src) and state.src != "": # if is directory
@@ -144,7 +151,7 @@ def paste():
                 args=(state.src, new_dest_dir, False, None, shutil.copy2, False, True),
             )
             t1.start()
-            ui.paste_popup(t1)
+            callbacks["paste_popup"](t1)
         except OSError as e:
             print(e)
 
@@ -205,7 +212,7 @@ def cd_drive(drive, query_names):
     state.curr_drive = drive
     state.file_names = os.listdir(state.curr_drive)
     os.chdir(state.curr_drive + "/")
-    ui.refresh(query_names)
+    callbacks["refresh"](query_names)
 
 
 def write_theme(theme):
@@ -213,7 +220,7 @@ def write_theme(theme):
         state.file_path + "../res/theme.txt", "w"
     ) as f:  # closes file automatically
         f.write(theme)
-    ui.warning_popup()
+    callbacks["warning_popup"]()
 
 
 def change_scale(multiplier, s):

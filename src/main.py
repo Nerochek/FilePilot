@@ -10,6 +10,7 @@ import ui
 # code improvements, refactoring
 
 def main():
+    func.connect_ui(ui.refresh, ui.paste_popup, ui.warning_popup)
     state.file_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../icons/")) + "/"
     func.check_platform()
     func.read_theme()

@@ -52,6 +52,7 @@ def workdir(tmp_path, monkeypatch):
 @pytest.fixture
 def no_refresh(monkeypatch):
     monkeypatch.setattr(ui, "refresh", lambda names: None)
+    monkeypatch.setitem(func.callbacks, "refresh", lambda names: None)
 
 
 def select(monkeypatch, name):
@@ -127,7 +128,7 @@ def test_paste_directory_with_taken_name(workdir, monkeypatch):
     (workdir / "docs").mkdir()
     monkeypatch.setattr(func.state, "src", str(workdir / "docs"))
     pasted = []
-    monkeypatch.setattr(ui, "paste_popup", pasted.append)
+    monkeypatch.setitem(func.callbacks, "paste_popup", pasted.append)
 
     func.paste()
 
